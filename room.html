@@ -175,8 +175,9 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--signal);outline-off
 
   <section class="section prose" id="acoustics">
     <div class="section-head"><span class="section-num">03</span><h2 class="section-title">Acoustics &amp; Tracking</h2><span class="section-cjk">聲 學 ／ 收 音</span></div>
-    <p><b>Mixing.</b> All three fire so the listener sits at the 38% point with a left–right symmetric front. Option&nbsp;C is the textbook build: long-axis firing, dead-centre seat, monitors pulled ~45&nbsp;cm off the front wall, four 45° corner traps, mirror-image first/second-reflection panels, a front-wall pair and a ceiling cloud. The room's one unavoidable compromise is the window on a side wall — treat that mirror point with a real deep absorber, not just a curtain.</p>
+    <p><b>Mixing.</b> Every option fires so the listener sits at the 38% point with a left–right symmetric front. Option&nbsp;C is the textbook build: long-axis firing, dead-centre seat, monitors pulled ~45&nbsp;cm off the front wall, four 45° corner traps, mirror-image first/second-reflection panels, a front-wall pair and a ceiling cloud. The room's one unavoidable compromise is the window on a side wall — treat that mirror point with a real deep absorber, not just a curtain.</p>
     <p><b>Tracking matters as much as mixing here.</b> Each option marks a corner vocal pocket (REC): sing <b>into a corner that carries a panel</b>, with your back or side to the window curtain so the glass can't slap. A ceiling cloud/diffuser goes overhead, a reflection filter + pop filter sit on the NU-100, and the cardioid's rejecting rear faces the open room. The bed doubles as broadband absorption nearby.</p>
+    <p><b>Furniture that works for a living.</b> The <b>Kata coat stand</b> (oak, 120×31×160&nbsp;cm), loaded with clothes and kept a few centimetres off the wall, doubles as a <b>movable hung-fabric absorber</b> — the same trick Studio&nbsp;SOS pulls with duvets on rails. While mixing it parks on the window's reflection point, the one spot a curtain can't fix (curtains only skim the highs; the comb-filtering needs depth). While tracking it slides behind the singer to deepen the vocal pocket. It absorbs mids and highs only — the 45° corner traps stay in charge of the bass. The <b>litter box</b> (60×45×35&nbsp;cm) lives door-side at floor level, under the wall panels and as far from the NU-100 as each plan allows: acoustically it's negligible (hard, low, small), but litter dust is hostile to an electrostatically charged condenser capsule — keep the mic bagged between sessions, scoop before you record, and put the cat out of the room during takes.</p>
     <p class="src">Reflection-filter use follows Sound on Sound's tests — a useful supplement, not a cure for the room. Full references below.</p>
   </section>
 
@@ -187,6 +188,8 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--signal);outline-off
       <li><a href="https://www.soundonsound.com/sound-advice/q-home-studio-window-mirror-point" target="_blank" rel="noopener">Sound on Sound — Studio window at a mirror point</a></li>
       <li><a href="https://www.soundonsound.com/sound-advice/q-how-much-difference-does-mic-position-make-vocals" target="_blank" rel="noopener">Sound on Sound — How much difference does mic position make to vocals?</a></li>
       <li><a href="https://www.soundonsound.com/sound-advice/q-reflection-filter-worth-money" target="_blank" rel="noopener">Sound on Sound — Is a reflection filter worth the money?</a></li>
+      <li><a href="https://www.soundonsound.com/techniques/studio-sos-portable-acoustic-treatment" target="_blank" rel="noopener">Sound on Sound — Studio SOS: Portable Acoustic Treatment (duvets &amp; movable absorbers)</a></li>
+      <li><a href="https://www.soundonsound.com/sound-advice/q-can-dust-affect-microphone-performance" target="_blank" rel="noopener">Sound on Sound — Can dust affect microphone performance?</a></li>
       <li><a href="https://www.gikacoustics.com/placing-room-treatments-bass-traps-diffusion-acoustic-panels" target="_blank" rel="noopener">GIK Acoustics — Placing Room Treatments</a></li>
       <li><a href="https://www.gikacoustics.com/mounting-bass-traps-corners/" target="_blank" rel="noopener">GIK Acoustics — Mounting Bass Traps in Corners</a></li>
       <li><a href="https://www.gikacoustics.com/how-to-treat-windows-with-acoustic-treatments/" target="_blank" rel="noopener">GIK Acoustics — How to Treat Windows for Sound</a></li>
@@ -227,7 +230,7 @@ const COL = {
   monBody:0x16181c, monSilver:0xc7ccd1, gold:0xC9A227,
   floor:0xf1ede3, wall:0xe7e3d9, window:0x3b82c4, door:0xb8814a,
   column:0x9c968a, ac:0xcdd6e6, beam:0x8a93a3, chair:0x8a8f9c, head:0xd98a4f,
-  tri:0x9aa3b2, seat:0xc0683b
+  tri:0x9aa3b2, seat:0xc0683b, oak:0xB08D57, litter:0x9aa0a8
 };
 
 /* ---------- scene / renderer ---------- */
@@ -523,6 +526,49 @@ function enterArrow(){
   label('ENTER',x+0.28,0.18,0.45,0.4,'#1d4a59');
 }
 
+
+/* Kata coat stand (Ariake oak, 120x31x160) loaded with clothes.
+   Studio SOS technique: hung fabric on a rail a few cm OFF the wall = movable broadband
+   mid/high absorber (their duvet-rail fix). NOT a bass trap - corners keep the 45(deg) traps.
+   axis 'x' = width runs along x (against a N/S wall) ; 'z' = width along z (E/W wall). */
+function coatStand(cx,cz,axis){
+  const along = axis==='x';
+  const P = o => along? [cx+o,cz] : [cx,cz+o];
+  [-0.55,0.55].forEach(o=>{
+    const [x,z]=P(o), d=0.135;
+    (along? [[x,z-d],[x,z+d]] : [[x-d,z],[x+d,z]])
+      .forEach(([px,pz])=>box(0.035,1.60,0.035,px,0.80,pz,COL.oak,{rough:.6}));
+    if(along) box(0.04,0.04,0.31,x,1.575,z,COL.oak,{rough:.6});
+    else      box(0.31,0.04,0.04,x,1.575,z,COL.oak,{rough:.6});
+  });
+  if(along) box(1.10,0.045,0.045,cx,1.50,cz,COL.oak,{rough:.6});
+  else      box(0.045,0.045,1.10,cx,1.50,cz,COL.oak,{rough:.6});
+  const cloth=[0x3a4150,0x6b6f78,0x2e3138];
+  [-0.35,0,0.35].forEach((o,i)=>{
+    const [x,z]=P(o);
+    if(along) box(0.30,0.85,0.24,x,1.04,z,cloth[i],{rough:.98});
+    else      box(0.24,0.85,0.30,x,1.04,z,cloth[i],{rough:.98});
+  });
+  label('KATA + CLOTHES',cx,1.85,cz,0.5,'#7a5b2e');
+}
+/* Open-top litter box 60x45x35 + mat. Acoustically negligible (hard, low, small);
+   placed door-side / max distance from the NU-100 - litter dust attacks charged capsules. */
+function litterBox(cx,cz,axis){
+  const along = axis==='x';
+  const W = along?0.60:0.45, D = along?0.45:0.60, h=0.35, t=0.03;
+  box(W,0.04,D,cx,0.02,cz,COL.litter,{rough:.9});
+  box(W,h,t,cx,h/2,cz-D/2+t/2,COL.litter,{rough:.9});
+  box(W,h,t,cx,h/2,cz+D/2-t/2,COL.litter,{rough:.9});
+  box(t,h,D,cx-W/2+t/2,h/2,cz,COL.litter,{rough:.9});
+  box(t,h,D,cx+W/2-t/2,h/2,cz,COL.litter,{rough:.9});
+  box(W-2*t,0.02,D-2*t,cx,0.10,cz,0xd8d4cb,{rough:1});
+  if(along){ const mz = cz<RW/2 ? cz+D/2+0.21 : cz-D/2-0.21;
+    box(0.62,0.008,0.38,cx,0.006,mz,0x8b929c,{rough:1}); }
+  else{ const mx = cx<RL/2 ? cx+W/2+0.21 : cx-W/2-0.21;
+    box(0.38,0.008,0.62,mx,0.006,cz,0x8b929c,{rough:1}); }
+  label('LITTER',cx,0.60,cz,0.42,'#5a616c');
+}
+
 /* ---------- the three layouts ---------- */
 const LAYOUTS={
 A:{
@@ -540,6 +586,7 @@ A:{
     wallPanel(0.05,1.3,RW/2-0.5,'x');  wallPanel(0.05,1.3,RW/2+0.5,'x');  // 2 rear wall behind seat
     wallPanel(2.72,1.3,RW-0.05,'z');   wallPanel(2.72,1.3,0.05,'z');      // 2 side first-reflection (N over window / S)
     ceilingCloud(2.55,RW/2-0.32); ceilingCloud(2.55,RW/2+0.32);          // 2 ceiling cloud
+    coatStand(2.50,0.26,'x'); litterBox(0.30,2.00,'z');
     mic(0.85,0.85,-1,-1);  // SW corner vocal pocket: face the panel'd corner, back to the window
     enterArrow();
   }
@@ -558,6 +605,7 @@ B:{
     wallPanel(3.45,1.3,0.72,'x'); wallPanel(0.05,1.3,0.72,'x');           // 2 side first-reflection
     wallPanel(3.45,1.3,1.5,'x');  wallPanel(0.05,1.3,1.5,'x');            // 2 side second-reflection
     ceilingCloud(RL/2-0.32,0.95); ceilingCloud(RL/2+0.32,0.95);          // 2 ceiling cloud
+    coatStand(0.26,1.60,'z'); litterBox(0.28,0.62,'z');
     mic(2.75,0.85,1,-1);   // SE corner vocal pocket: face the panel'd corner, back to the window
     enterArrow();
   }
@@ -577,6 +625,7 @@ C:{
     wallPanel(2.75,1.3,RW-0.05,'z'); wallPanel(2.75,1.3,0.05,'z');        // first reflection N/S
     wallPanel(1.95,1.3,RW-0.05,'z'); wallPanel(1.95,1.3,0.05,'z');        // second reflection N/S
     ceilingCloud(2.5,RW/2-0.32); ceilingCloud(2.5,RW/2+0.32);            // 2 ceiling cloud
+    coatStand(2.35,0.26,'x'); litterBox(0.30,2.00,'z');
     mic(0.9,0.9,-1,-1);   // SW corner vocal pocket, well behind the mix seat; face the panel'd corner
     enterArrow();
   }
@@ -594,6 +643,7 @@ V1:{
     wallPanel(2.72,1.3,RW-0.05,'z'); wallPanel(2.72,1.3,0.05,'z');          // 1st reflection N/S
     wallPanel(1.95,1.3,RW-0.05,'z'); wallPanel(1.95,1.3,0.05,'z');          // 2nd reflection N/S
     ceilingCloud(2.55,RW/2-0.32); ceilingCloud(2.55,RW/2+0.32);
+    coatStand(2.35,2.66,'x'); litterBox(1.95,0.27,'x');
     mic(1.05,1.00,-1,-1);  // vocal pocket off the bed foot, face SW corner
     enterArrow();
   }
@@ -611,6 +661,7 @@ V2:{
     wallPanel(RL-2.72,1.3,RW-0.05,'z'); wallPanel(RL-2.72,1.3,0.05,'z');    // 1st reflection N/S
     wallPanel(RL-1.95,1.3,RW-0.05,'z'); wallPanel(RL-1.95,1.3,0.05,'z');    // 2nd reflection N/S
     ceilingCloud(RL-2.55,RW/2-0.32); ceilingCloud(RL-2.55,RW/2+0.32);
+    coatStand(1.55,2.66,'x'); litterBox(1.95,0.27,'x');
     mic(RL-1.05,1.00,1,-1);
     enterArrow();
   }
@@ -627,7 +678,8 @@ A:`<span class="tag">REALISTIC · keeps bed under window</span>
 <div class="fix">First-reflection panels added on <b>both</b> side walls, same spot left & right.</div>
 <div class="fix">Desk narrowed & tilted off the bed; ceiling cloud over the mix spot.</div>
 <div class="fix warn">North reflection point lands on the <b>window</b> — that panel must be a deep free-standing/over-window absorber, not a curtain (curtains kill highs only, not the comb-filtering).</div>
-<div class="fix warn">Bed on the right side deadens that wall — match the left side or image pulls right.</div>
+<div class="fix">Bed on the right deadens that wall — now MATCHED: the <b>Kata coat stand</b> (oak 120×31×160, hung with clothes) stands over the south first-reflection zone as a movable hung-fabric absorber — the Studio SOS duvet-rail trick. Mids/highs only; corners keep the traps.</div>
+<div class="fix warn"><b>Litter box</b> (60×45×35) parks on the west wall at floor level — A leaves no door-side floor for it, one more practical knock on this option. Bag the NU-100 between sessions: litter dust attacks charged capsules.</div>
 <h3>Tracking / recording</h3>
 <p>Sing into the <b>SW corner</b> — a corner carrying a bass-trap panel — with your <b>back / side to the window curtain</b> so the glass can't slap. Cardioid rear-null faces the open room; ceiling cloud + diffuser overhead, reflection filter + pop filter on the NU-100, ~20 cm off. Mind the column at your shoulder.</p>`,
 B:`<span class="tag">YOUR IDEA · corrected</span>
@@ -639,6 +691,8 @@ B:`<span class="tag">YOUR IDEA · corrected</span>
 <div class="fix">Corner traps on all four corners; cloud over the seat.</div>
 <div class="fix warn">A monitor still overlaps the <b>door</b> — keep it shut while mixing; an open door is a big asymmetric hole.</div>
 <div class="fix warn">Short-axis firing puts you closer to the rear wall — acoustically the weakest of the three.</div>
+<div class="fix"><b>Kata coat stand</b> (clothes = hung-fabric absorber) parks on the west side wall between the panels, adding depth on the side the column already spoils.</div>
+<div class="fix warn"><b>Litter box</b> sits on the west wall north of the column, ~2.5 m from the SE vocal pocket. Cat out of the room during takes; bag the NU-100 between sessions.</div>
 <h3>Tracking / recording</h3>
 <p>Track in the <b>SE corner</b> (panel'd, clear of the door-wall monitors), <b>back to the window</b>. The bed nearby adds broadband absorption, so this room records more easily than it mixes. Face the panel'd corner; ceiling cloud + diffuser overhead, reflection filter + pop filter on the mic.</p>`,
 C:`<span class="tag">★ RECOMMENDED · textbook build</span>
@@ -649,7 +703,8 @@ C:`<span class="tag">★ RECOMMENDED · textbook build</span>
 <div class="fix">All four corners trapped at 45°; front pair (flanking the monitors) prioritised for SBIR + modal control.</div>
 <div class="fix">Front wall fully treated behind the monitors; ceiling cloud at the first ceiling bounce.</div>
 <div class="fix">Bed kept compact under the window; dedicated NU-100 vocal spot in the SW corner, away from the mix position.</div>
-<div class="fix warn">For perfect symmetry, add a movable absorber on the left to match the bed's deadening on the right.</div>
+<div class="fix">That "movable absorber on the left" now exists: the clothes-loaded <b>Kata coat stand</b> stands over the south reflection zone, a few cm in front of the panels — the Studio SOS duvet-rail technique, layered for extra depth.</div>
+<div class="fix warn"><b>Litter box</b> on the west wall at floor level, ~1.2 m behind the SW vocal pocket. Bag the NU-100 between sessions; cat out during takes.</div>
 <h3>Tracking / recording</h3>
 <p>Dedicated <b>SW corner pocket</b>, well behind the mix seat so the two jobs don't fight. Face the panel'd corner, back / side to the window curtain, ceiling cloud + diffuser overhead, reflection filter + pop filter on the NU-100. Drape a duvet to deepen the pocket; the cardioid null rejects the room behind you.</p>`,
 V1:`<span class="tag">NEW · bed on the near-door wall</span>
@@ -659,9 +714,10 @@ V1:`<span class="tag">NEW · bed on the near-door wall</span>
 <div class="fix">Monitors on the CLEAN short wall — no column or door breaking front symmetry.</div>
 <div class="fix">Long-axis firing: the strongest direction for a small room.</div>
 <div class="fix">The bed doubles as the rear-wall broadband absorber behind the seat.</div>
-<div class="fix warn">Window sits on a side wall — treat that mirror point with a deep absorber, not just a curtain.</div>
+<div class="fix">Window mirror point SOLVED: the clothes-loaded <b>Kata coat stand</b> (31 cm deep, kept a few cm off the glass) parks on it while you mix — the deep movable absorber SOS says a curtain can't be. Slide it aside for daylight.</div>
+<div class="fix"><b>Litter box</b> door-side on the south wall, floor level under the panels: cat-convenient, ~1.2 m from the mic — the max practical distance this plan allows. Bag the NU-100 between sessions.</div>
 <h3>Tracking / recording</h3>
-<p>Sing into the panel'd SW corner just off the bed foot, back/side to the window curtain; the cardioid rear-null faces the room.</p>`,
+<p>The record point stays the <b>SW corner pocket at the bed foot — mic at (1.05, 1.00)</b>: sing into the panel'd corner, back/side to the window, cardioid rear-null to the room. For takes, slide the Kata stand from the window to just behind you — hung clothes = the SOS duvet-behind-the-singer trick. Cat (and litter scooping) out of the room while tracking.</p>`,
 V2:`<span class="tag">NEW · mirror of D</span>
 <h2>Option E — bed east, monitors fire east</h2>
 <p>The same plan flipped: bed on the east wall, desk + monitors on the west wall firing east.</p>
@@ -669,6 +725,8 @@ V2:`<span class="tag">NEW · mirror of D</span>
 <div class="fix warn">Monitors now sit on the OBSTRUCTED west wall — the column juts ~0.3 m in, plus the nook and door corner. The front pair can't be fully symmetric, so this reads weaker than D.</div>
 <div class="fix">Bed on the east wall still gives rear broadband absorption.</div>
 <div class="fix">Long-axis firing is retained.</div>
+<div class="fix"><b>Kata coat stand</b> covers the window's 2nd-reflection point (x≈1.55) — that's where E's window problem sits, not at the 1st.</div>
+<div class="fix warn"><b>Litter box</b> lands only ~0.9 m from E's SE vocal pocket — no better door-side spot exists in this mirror. Another reason E loses to D.</div>
 <h3>Tracking / recording</h3>
 <p>Vocal pocket in the panel'd SE corner off the bed foot, back/side to the window curtain.</p>`
 };
@@ -687,7 +745,9 @@ function renderLegend(){
    <div class="row"><span class="sw" style="background:#141416"></span>mic stand · NU-100 Gold capsule</div>
    <div class="row"><span class="sw" style="background:#2f6f86"></span>bed · ENTER arrow</div>
    <div class="row"><span class="sw" style="background:#caa86e"></span>desk</div>
-   <div class="row"><span class="sw" style="background:#16181c;border:1px solid #c7ccd1"></span>Barefoot Footprint 03</div>`;
+   <div class="row"><span class="sw" style="background:#16181c;border:1px solid #c7ccd1"></span>Barefoot Footprint 03</div>
+   <div class="row"><span class="sw" style="background:#B08D57"></span>Kata coat stand + clothes (movable absorber)</div>
+   <div class="row"><span class="sw" style="background:#9aa0a8"></span>litter box 60×45×35 (door-side)</div>`;
 }
 document.querySelectorAll('.verbtns button').forEach(b=>b.addEventListener('click',()=>show(b.dataset.v)));
 
