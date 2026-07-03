@@ -230,7 +230,7 @@ const COL = {
   monBody:0x16181c, monSilver:0xc7ccd1, gold:0xC9A227,
   floor:0xf1ede3, wall:0xe7e3d9, window:0x3b82c4, door:0xb8814a,
   column:0x9c968a, ac:0xcdd6e6, beam:0x8a93a3, chair:0x8a8f9c, head:0xd98a4f,
-  tri:0x9aa3b2, seat:0xc0683b, oak:0xB08D57, litter:0x9aa0a8
+  tri:0x9aa3b2, seat:0xc0683b, oak:0x5A4A3B, litter:0x9aa0a8
 };
 
 /* ---------- scene / renderer ---------- */
@@ -368,22 +368,30 @@ buildShell();
 /* ---------- layout builders ---------- */
 function clearRoot(){ while(root.children.length) root.remove(root.children[0]); }
 
-// monitor: Barefoot Footprint 03 (black box + silver woofer), on a slim stand, toed toward head
-function monitor(x,z,head){
+// monitor: Barefoot Footprint 03 - true 3-way: wide Footprint-Gray cabinet 33.7x22.9x23.5,
+// silver sub-baffle (1in ring tweeter above 3.5in mid) beside the 6.5in aluminium woofer. Mirrored pair via flip.
+function monitor(x,z,head,flip=1){
   const ang=Math.atan2(head.x-x, head.z-z); // face the head
   const g=new THREE.Group();
-  const body=new THREE.Mesh(new THREE.BoxGeometry(0.23,0.30,0.24),
-    new THREE.MeshStandardMaterial({color:COL.monBody,roughness:.5,metalness:.2}));
-  body.position.y=1.18;g.add(body);
-  const wf=new THREE.Mesh(new THREE.CylinderGeometry(0.07,0.07,0.03,20),
-    new THREE.MeshStandardMaterial({color:COL.monSilver,roughness:.35,metalness:.6}));
-  wf.rotation.x=Math.PI/2;wf.position.set(0,1.14,0.13);g.add(wf);
-  const tw=new THREE.Mesh(new THREE.CylinderGeometry(0.025,0.025,0.03,16),
-    new THREE.MeshStandardMaterial({color:COL.monSilver,roughness:.3,metalness:.6}));
-  tw.rotation.x=Math.PI/2;tw.position.set(0,1.27,0.13);g.add(tw);
-  const stand=new THREE.Mesh(new THREE.CylinderGeometry(0.03,0.04,1.02,12),
+  const W=0.337,HH=0.229,DD=0.235,yC=1.20;
+  const grey=new THREE.MeshStandardMaterial({color:0x3b3e43,roughness:.85});
+  const silver=new THREE.MeshStandardMaterial({color:0xc7ccd1,roughness:.35,metalness:.6});
+  const dark=new THREE.MeshStandardMaterial({color:0x141416,roughness:.5});
+  const body=new THREE.Mesh(new THREE.BoxGeometry(W,HH,DD),grey);
+  body.position.y=yC;g.add(body);
+  // silver sub-baffle plate (tweeter + mid column)
+  const plate=new THREE.Mesh(new THREE.BoxGeometry(0.095,0.20,0.008),silver);
+  plate.position.set(-0.10*flip,yC,DD/2);g.add(plate);
+  function driver(ox,oy,r,mat,depth=0.018){
+    const d=new THREE.Mesh(new THREE.CylinderGeometry(r,r,depth,24),mat);
+    d.rotation.x=Math.PI/2;d.position.set(ox,yC+oy,DD/2+0.006);g.add(d);return d;}
+  driver(-0.10*flip, 0.055,0.021,dark);                 // 1in ring tweeter (top of plate)
+  driver(-0.10*flip,-0.050,0.042,dark);                 // 3.5in mid (bottom of plate)
+  driver( 0.062*flip, 0.0,  0.078,silver,0.02);         // 6.5in aluminium woofer
+  driver( 0.062*flip, 0.0,  0.030,dark,0.026);          // woofer dust cap
+  const stand=new THREE.Mesh(new THREE.CylinderGeometry(0.03,0.04,yC-HH/2,12),
     new THREE.MeshStandardMaterial({color:COL.offblack,roughness:.6}));
-  stand.position.y=0.51;g.add(stand);
+  stand.position.y=(yC-HH/2)/2;g.add(stand);
   const base=new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.16,0.03,20),
     new THREE.MeshStandardMaterial({color:COL.offblack,roughness:.6}));
   base.position.y=0.02;g.add(base);
@@ -533,39 +541,63 @@ function enterArrow(){
    axis 'x' = width runs along x (against a N/S wall) ; 'z' = width along z (E/W wall). */
 function coatStand(cx,cz,axis){
   const along = axis==='x';
-  const P = o => along? [cx+o,cz] : [cx,cz+o];
-  [-0.55,0.55].forEach(o=>{
-    const [x,z]=P(o), d=0.135;
-    (along? [[x,z-d],[x,z+d]] : [[x-d,z],[x+d,z]])
-      .forEach(([px,pz])=>box(0.035,1.60,0.035,px,0.80,pz,COL.oak,{rough:.6}));
-    if(along) box(0.04,0.04,0.31,x,1.575,z,COL.oak,{rough:.6});
-    else      box(0.31,0.04,0.04,x,1.575,z,COL.oak,{rough:.6});
+  const oak=new THREE.MeshStandardMaterial({color:COL.oak,roughness:.6});
+  function put(m,ox,y,oz){ m.position.set(along?cx+ox:cx+oz, y, along?cz+oz:cz+ox); root.add(m); }
+  // two cross feet (give the 31 cm depth)
+  [-0.42,0.42].forEach(o=>{
+    const f=new THREE.Mesh(new THREE.BoxGeometry(along?0.06:0.31,0.05,along?0.31:0.06),oak);
+    put(f,o,0.025,0);
   });
-  if(along) box(1.10,0.045,0.045,cx,1.50,cz,COL.oak,{rough:.6});
-  else      box(0.045,0.045,1.10,cx,1.50,cz,COL.oak,{rough:.6});
+  // base plank 120 x 18
+  const plank=new THREE.Mesh(new THREE.BoxGeometry(along?1.20:0.18,0.035,along?0.18:1.20),oak);
+  put(plank,0,0.068,0);
+  // two slender tapered round posts
+  [-0.47,0.47].forEach(o=>{
+    const post=new THREE.Mesh(new THREE.CylinderGeometry(0.011,0.017,1.45,12),oak);
+    put(post,o,0.085+1.45/2,0);
+  });
+  // overhanging round top rail (full 120)
+  const rail=new THREE.Mesh(new THREE.CylinderGeometry(0.014,0.014,1.20,12),oak);
+  if(along) rail.rotation.z=Math.PI/2; else rail.rotation.x=Math.PI/2;
+  put(rail,0,1.555,0);
+  // hung clothes (the absorber)
   const cloth=[0x3a4150,0x6b6f78,0x2e3138];
-  [-0.35,0,0.35].forEach((o,i)=>{
-    const [x,z]=P(o);
-    if(along) box(0.30,0.85,0.24,x,1.04,z,cloth[i],{rough:.98});
-    else      box(0.24,0.85,0.30,x,1.04,z,cloth[i],{rough:.98});
+  [-0.32,0,0.32].forEach((o,i)=>{
+    const c=new THREE.Mesh(new THREE.BoxGeometry(along?0.29:0.22,0.80,along?0.22:0.29),
+      new THREE.MeshStandardMaterial({color:cloth[i],roughness:.98}));
+    put(c,o,1.50-0.40,0);
   });
-  label('KATA + CLOTHES',cx,1.85,cz,0.5,'#7a5b2e');
+  label('KATA + CLOTHES',cx,1.85,cz,0.5,'#4a3c30');
 }
 /* Open-top litter box 60x45x35 + mat. Acoustically negligible (hard, low, small);
    placed door-side / max distance from the NU-100 - litter dust attacks charged capsules. */
 function litterBox(cx,cz,axis){
   const along = axis==='x';
   const W = along?0.60:0.45, D = along?0.45:0.60, h=0.35, t=0.03;
+  const roomSide = along ? (cz<RW/2 ? 1 : -1) : (cx<RL/2 ? 1 : -1); // which side the entry + mat face
   box(W,0.04,D,cx,0.02,cz,COL.litter,{rough:.9});
-  box(W,h,t,cx,h/2,cz-D/2+t/2,COL.litter,{rough:.9});
-  box(W,h,t,cx,h/2,cz+D/2-t/2,COL.litter,{rough:.9});
-  box(t,h,D,cx-W/2+t/2,h/2,cz,COL.litter,{rough:.9});
-  box(t,h,D,cx+W/2-t/2,h/2,cz,COL.litter,{rough:.9});
+  if(along){
+    // back wall (full) + two end walls
+    box(W,h,t,cx,h/2,cz-roomSide*(D/2-t/2),COL.litter,{rough:.9});
+    box(t,h,D,cx-W/2+t/2,h/2,cz,COL.litter,{rough:.9});
+    box(t,h,D,cx+W/2-t/2,h/2,cz,COL.litter,{rough:.9});
+    // front wall with walk-in entry: two segments + low sill
+    const zf=cz+roomSide*(D/2-t/2), seg=(W-0.26)/2;
+    box(seg,h,t,cx-(0.13+seg/2),h/2,zf,COL.litter,{rough:.9});
+    box(seg,h,t,cx+(0.13+seg/2),h/2,zf,COL.litter,{rough:.9});
+    box(0.26,0.10,t,cx,0.05,zf,COL.litter,{rough:.9});
+    box(0.62,0.008,0.38,cx,0.006,cz+roomSide*(D/2+0.21),0x8b929c,{rough:1});
+  } else {
+    box(t,h,D,cx-roomSide*(W/2-t/2),h/2,cz,COL.litter,{rough:.9});
+    box(W,h,t,cx,h/2,cz-D/2+t/2,COL.litter,{rough:.9});
+    box(W,h,t,cx,h/2,cz+D/2-t/2,COL.litter,{rough:.9});
+    const xf=cx+roomSide*(W/2-t/2), seg=(D-0.26)/2;
+    box(t,h,seg,xf,h/2,cz-(0.13+seg/2),COL.litter,{rough:.9});
+    box(t,h,seg,xf,h/2,cz+(0.13+seg/2),COL.litter,{rough:.9});
+    box(t,0.10,0.26,xf,0.05,cz,COL.litter,{rough:.9});
+    box(0.38,0.008,0.62,cx+roomSide*(W/2+0.21),0.006,cz,0x8b929c,{rough:1});
+  }
   box(W-2*t,0.02,D-2*t,cx,0.10,cz,0xd8d4cb,{rough:1});
-  if(along){ const mz = cz<RW/2 ? cz+D/2+0.21 : cz-D/2-0.21;
-    box(0.62,0.008,0.38,cx,0.006,mz,0x8b929c,{rough:1}); }
-  else{ const mx = cx<RL/2 ? cx+W/2+0.21 : cx-W/2-0.21;
-    box(0.38,0.008,0.62,mx,0.006,cz,0x8b929c,{rough:1}); }
   label('LITTER',cx,0.60,cz,0.42,'#5a616c');
 }
 
@@ -576,7 +608,7 @@ A:{
   build(){
     const head={x:2.17,z:RW/2};
     const m1={x:3.15,z:RW/2-0.55}, m2={x:3.15,z:RW/2+0.55};
-    monitor(m1.x,m1.z,head); monitor(m2.x,m2.z,head);
+    monitor(m1.x,m1.z,head,1); monitor(m2.x,m2.z,head,-1);
     desk(2.62,RW/2,0.5,0.95); listener(head,{x:(m1.x+m2.x)/2-head.x,z:(m1.z+m2.z)/2-head.z}); firingTriangle(m1,m2,head);
     bed(0.95,RW-0.85,1.7,0.85);
     // 12 panels:
@@ -596,7 +628,7 @@ B:{
   build(){
     const head={x:RL/2,z:1.10};
     const m1={x:RL/2-0.55,z:0.32}, m2={x:RL/2+0.55,z:0.32};
-    monitor(m1.x,m1.z,head); monitor(m2.x,m2.z,head);
+    monitor(m1.x,m1.z,head,1); monitor(m2.x,m2.z,head,-1);
     desk(RL/2,0.62,1.25,0.5); listener(head,{x:(m1.x+m2.x)/2-head.x,z:(m1.z+m2.z)/2-head.z}); firingTriangle(m1,m2,head);
     bed(0.85,RW-0.85,1.8,0.85);
     cornerTrap(0,0); cornerTrap(RL,0);              // 2 front corners (door wall)
@@ -615,7 +647,7 @@ C:{
   build(){
     const head={x:2.17,z:RW/2};
     const m1={x:3.05,z:RW/2-0.52}, m2={x:3.05,z:RW/2+0.52};
-    monitor(m1.x,m1.z,head); monitor(m2.x,m2.z,head);
+    monitor(m1.x,m1.z,head,1); monitor(m2.x,m2.z,head,-1);
     desk(2.55,RW/2,0.45,0.9); listener(head,{x:(m1.x+m2.x)/2-head.x,z:(m1.z+m2.z)/2-head.z}); firingTriangle(m1,m2,head);
     bed(0.9,RW-0.85,1.6,0.85);
     cornerTrap(RL,0); cornerTrap(RL,RW);            // 2 front corners (priority)
@@ -635,7 +667,7 @@ V1:{
   build(){
     const head={x:2.17,z:RW/2};
     const m1={x:3.15,z:RW/2-0.55}, m2={x:3.15,z:RW/2+0.55};
-    monitor(m1.x,m1.z,head); monitor(m2.x,m2.z,head);
+    monitor(m1.x,m1.z,head,1); monitor(m2.x,m2.z,head,-1);
     desk(2.62,RW/2,0.5,0.95); listener(head,{x:(m1.x+m2.x)/2-head.x,z:(m1.z+m2.z)/2-head.z}); firingTriangle(m1,m2,head);
     bed(0.04,0.60,0.83,1.805);                                              // sofa bed on the near-door west wall (= rear absorber)
     cornerTrap(RL,0); cornerTrap(RL,RW); cornerTrap(0,0); cornerTrap(0,RW);
@@ -653,7 +685,7 @@ V2:{
   build(){
     const head={x:RL-2.17,z:RW/2};
     const m1={x:RL-3.15,z:RW/2-0.55}, m2={x:RL-3.15,z:RW/2+0.55};
-    monitor(m1.x,m1.z,head); monitor(m2.x,m2.z,head);
+    monitor(m1.x,m1.z,head,1); monitor(m2.x,m2.z,head,-1);
     desk(RL-2.62,RW/2,0.5,0.95); listener(head,{x:(m1.x+m2.x)/2-head.x,z:(m1.z+m2.z)/2-head.z}); firingTriangle(m1,m2,head);
     bed(RL-0.04-0.83,0.60,0.83,1.805);
     cornerTrap(0,0); cornerTrap(0,RW); cornerTrap(RL,0); cornerTrap(RL,RW);
@@ -678,7 +710,7 @@ A:`<span class="tag">REALISTIC · keeps bed under window</span>
 <div class="fix">First-reflection panels added on <b>both</b> side walls, same spot left & right.</div>
 <div class="fix">Desk narrowed & tilted off the bed; ceiling cloud over the mix spot.</div>
 <div class="fix warn">North reflection point lands on the <b>window</b> — that panel must be a deep free-standing/over-window absorber, not a curtain (curtains kill highs only, not the comb-filtering).</div>
-<div class="fix">Bed on the right deadens that wall — now MATCHED: the <b>Kata coat stand</b> (oak 120×31×160, hung with clothes) stands over the south first-reflection zone as a movable hung-fabric absorber — the Studio SOS duvet-rail trick. Mids/highs only; corners keep the traps.</div>
+<div class="fix">Bed on the right deadens that wall — now MATCHED: the <b>Kata coat stand</b> (smoked oak 120×31×160, hung with clothes) stands over the south first-reflection zone as a movable hung-fabric absorber — the Studio SOS duvet-rail trick. Mids/highs only; corners keep the traps.</div>
 <div class="fix warn"><b>Litter box</b> (60×45×35) parks on the west wall at floor level — A leaves no door-side floor for it, one more practical knock on this option. Bag the NU-100 between sessions: litter dust attacks charged capsules.</div>
 <h3>Tracking / recording</h3>
 <p>Sing into the <b>SW corner</b> — a corner carrying a bass-trap panel — with your <b>back / side to the window curtain</b> so the glass can't slap. Cardioid rear-null faces the open room; ceiling cloud + diffuser overhead, reflection filter + pop filter on the NU-100, ~20 cm off. Mind the column at your shoulder.</p>`,
@@ -746,7 +778,7 @@ function renderLegend(){
    <div class="row"><span class="sw" style="background:#2f6f86"></span>bed · ENTER arrow</div>
    <div class="row"><span class="sw" style="background:#caa86e"></span>desk</div>
    <div class="row"><span class="sw" style="background:#16181c;border:1px solid #c7ccd1"></span>Barefoot Footprint 03</div>
-   <div class="row"><span class="sw" style="background:#B08D57"></span>Kata coat stand + clothes (movable absorber)</div>
+   <div class="row"><span class="sw" style="background:#5A4A3B"></span>Kata coat stand + clothes (movable absorber)</div>
    <div class="row"><span class="sw" style="background:#9aa0a8"></span>litter box 60×45×35 (door-side)</div>`;
 }
 document.querySelectorAll('.verbtns button').forEach(b=>b.addEventListener('click',()=>show(b.dataset.v)));
