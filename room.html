@@ -139,11 +139,8 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--signal);outline-off
   <section class="section" id="viewer">
     <div class="section-head"><span class="section-num">01</span><h2 class="section-title">Interactive 3D</h2><span class="section-cjk">立 體 預 覽</span></div>
     <div class="verbtns">
-      <button data-v="A" class="active">Option A</button>
-      <button data-v="B">Option B</button>
-      <button data-v="C">Option C &#9733;</button>
-      <button data-v="V1">Option D</button>
-      <button data-v="V2">Option E</button>
+      <button data-v="V1" class="active">Option D &#9733;</button>
+      <button data-v="C">Option C</button>
     </div>
     <div class="viewer">
       <div id="stage">
@@ -165,17 +162,14 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--signal);outline-off
   <section class="section" id="plans">
     <div class="section-head"><span class="section-num">02</span><h2 class="section-title">2D Top-Down Plans</h2><span class="section-cjk">平 面 圖</span></div>
     <div class="plans">
-      <figure><img src="img/studio-2d-optionA.png" alt="Option A top-down plan"><figcaption>A — bed under window, fire the long way</figcaption></figure>
-      <figure><img src="img/studio-2d-optionB.png" alt="Option B top-down plan"><figcaption>B — monitors on door wall, bed behind</figcaption></figure>
-      <figure><img src="img/studio-2d-optionC.png" alt="Option C top-down plan"><figcaption>C ★ — pro reflection-free zone</figcaption></figure>
-      <figure><img src="img/studio-2d-optionV1.png" alt="Option D top-down plan"><figcaption>D — bed near-door (west), monitors fire west</figcaption></figure>
-      <figure><img src="img/studio-2d-optionV2.png" alt="Option E top-down plan"><figcaption>E — mirror: bed east, monitors fire east</figcaption></figure>
+      <figure><img src="img/studio-2d-optionV1.png" alt="Option D top-down plan"><figcaption>D ★ — confirmed: bed west, monitors fire west, REC back-to-SW-corner</figcaption></figure>
+      <figure><img src="img/studio-2d-optionC.png" alt="Option C top-down plan"><figcaption>C — alternative: reflection-free zone, bed under window</figcaption></figure>
     </div>
   </section>
 
   <section class="section prose" id="acoustics">
     <div class="section-head"><span class="section-num">03</span><h2 class="section-title">Acoustics &amp; Tracking</h2><span class="section-cjk">聲 學 ／ 收 音</span></div>
-    <p><b>Mixing.</b> Every option fires so the listener sits at the 38% point with a left–right symmetric front. Option&nbsp;C is the textbook build: long-axis firing, dead-centre seat, monitors pulled ~45&nbsp;cm off the front wall, four 45° corner traps, mirror-image first/second-reflection panels, a front-wall pair and a ceiling cloud. The room's one unavoidable compromise is the window on a side wall — treat that mirror point with a real deep absorber, not just a curtain.</p>
+    <p><b>Mixing.</b> Both options are the same textbook long-axis recipe: firing down the 3.5&nbsp;m axis, listener at the 38% point with a left–right symmetric front, monitors pulled off the front wall, four 45° corner traps, mirror-image reflection panels and a ceiling cloud. <b>Option&nbsp;D (confirmed)</b> puts the bed on the west wall as the rear absorber and parks the Kata on the window mirror point; <b>Option&nbsp;C</b> keeps the bed under the window. The window on a side wall stays the room's one unavoidable compromise — its mirror point needs a real deep absorber, not just a curtain.</p>
     <p><b>Tracking matters as much as mixing here.</b> Each option marks a corner vocal pocket (REC): sing <b>into a corner that carries a panel</b>, with your back or side to the window curtain so the glass can't slap. A ceiling cloud/diffuser goes overhead, a reflection filter + pop filter sit on the NU-100, and the cardioid's rejecting rear faces the open room. The bed doubles as broadband absorption nearby. <b>Option D — confirmed position:</b> stand with your back INTO the treated SW corner and fire NE down the long diagonal — absorption behind the singer (Kata slid behind the shoulders), the mic's rear null facing the room, aimed slightly off the desktop.</p>
     <p><b>Furniture that works for a living.</b> The <b>Kata coat stand</b> (oak, 120×31×160&nbsp;cm), loaded with clothes and kept a few centimetres off the wall, doubles as a <b>movable hung-fabric absorber</b> — the same trick Studio&nbsp;SOS pulls with duvets on rails. While mixing it parks on the window's reflection point, the one spot a curtain can't fix (curtains only skim the highs; the comb-filtering needs depth). While tracking it slides behind the singer to deepen the vocal pocket. It absorbs mids and highs only — the 45° corner traps stay in charge of the bass. The <b>litter box</b> (60×45×35&nbsp;cm) lives door-side at floor level, under the wall panels and as far from the NU-100 as each plan allows: acoustically it's negligible (hard, low, small), but litter dust is hostile to an electrostatically charged condenser capsule — keep the mic bagged between sessions, scoop before you record, and put the cat out of the room during takes.</p>
     <p class="src">Reflection-filter use follows Sound on Sound's tests — a useful supplement, not a cure for the room. Full references below.</p>
@@ -603,47 +597,8 @@ function litterBox(cx,cz,axis){
 
 /* ---------- the three layouts ---------- */
 const LAYOUTS={
-A:{
-  title:"Option A — bed under window, fire the long way",
-  build(){
-    const head={x:2.17,z:RW/2};
-    const m1={x:3.15,z:RW/2-0.55}, m2={x:3.15,z:RW/2+0.55};
-    monitor(m1.x,m1.z,head,1); monitor(m2.x,m2.z,head,-1);
-    desk(2.62,RW/2,0.5,0.95); listener(head,{x:(m1.x+m2.x)/2-head.x,z:(m1.z+m2.z)/2-head.z}); firingTriangle(m1,m2,head);
-    bed(0.95,RW-0.85,1.7,0.85);
-    // 12 panels:
-    cornerTrap(RL,0); cornerTrap(RL,RW);            // 2 front corners (flank monitors)
-    cornerTrap(0,0);  cornerTrap(0,RW);             // 2 rear corners
-    wallPanel(3.45,1.3,RW/2-0.55,'x'); wallPanel(3.45,1.3,RW/2+0.55,'x'); // 2 front wall behind monitors
-    wallPanel(0.05,1.3,RW/2-0.5,'x');  wallPanel(0.05,1.3,RW/2+0.5,'x');  // 2 rear wall behind seat
-    wallPanel(2.72,1.3,RW-0.05,'z');   wallPanel(2.72,1.3,0.05,'z');      // 2 side first-reflection (N over window / S)
-    ceilingCloud(2.55,RW/2-0.32); ceilingCloud(2.55,RW/2+0.32);          // 2 ceiling cloud
-    coatStand(2.50,0.26,'x'); litterBox(0.30,2.00,'z');
-    mic(0.85,0.85,-1,-1);  // SW corner vocal pocket: face the panel'd corner, back to the window
-    enterArrow();
-  }
-},
-B:{
-  title:"Option B — monitors on door wall, bed behind you (centred)",
-  build(){
-    const head={x:RL/2,z:1.10};
-    const m1={x:RL/2-0.55,z:0.32}, m2={x:RL/2+0.55,z:0.32};
-    monitor(m1.x,m1.z,head,1); monitor(m2.x,m2.z,head,-1);
-    desk(RL/2,0.62,1.25,0.5); listener(head,{x:(m1.x+m2.x)/2-head.x,z:(m1.z+m2.z)/2-head.z}); firingTriangle(m1,m2,head);
-    bed(0.85,RW-0.85,1.8,0.85);
-    cornerTrap(0,0); cornerTrap(RL,0);              // 2 front corners (door wall)
-    cornerTrap(0,RW); cornerTrap(RL,RW);            // 2 rear corners
-    wallPanel(RL/2-0.55,1.3,0.05,'z'); wallPanel(RL/2+0.55,1.3,0.05,'z'); // 2 front wall behind monitors
-    wallPanel(3.45,1.3,0.72,'x'); wallPanel(0.05,1.3,0.72,'x');           // 2 side first-reflection
-    wallPanel(3.45,1.3,1.5,'x');  wallPanel(0.05,1.3,1.5,'x');            // 2 side second-reflection
-    ceilingCloud(RL/2-0.32,0.95); ceilingCloud(RL/2+0.32,0.95);          // 2 ceiling cloud
-    coatStand(0.26,1.60,'z'); litterBox(0.28,0.62,'z');
-    mic(2.75,0.85,1,-1);   // SE corner vocal pocket: face the panel'd corner, back to the window
-    enterArrow();
-  }
-},
 C:{
-  title:"Option C ★ — pro-optimised reflection-free zone",
+  title:"Option C — reflection-free zone, bed under window",
   build(){
     const head={x:2.17,z:RW/2};
     const m1={x:3.05,z:RW/2-0.52}, m2={x:3.05,z:RW/2+0.52};
@@ -663,7 +618,7 @@ C:{
   }
 },
 V1:{
-  title:"Option D — bed on the near-door (west) wall, monitors fire west",
+  title:"Option D ★ — bed west (near door), monitors fire west",
   build(){
     const head={x:2.17,z:RW/2};
     const m1={x:3.15,z:RW/2-0.55}, m2={x:3.15,z:RW/2+0.55};
@@ -680,54 +635,11 @@ V1:{
     enterArrow();
   }
 },
-V2:{
-  title:"Option E — mirror: bed on the east wall, monitors fire east",
-  build(){
-    const head={x:RL-2.17,z:RW/2};
-    const m1={x:RL-3.15,z:RW/2-0.55}, m2={x:RL-3.15,z:RW/2+0.55};
-    monitor(m1.x,m1.z,head,1); monitor(m2.x,m2.z,head,-1);
-    desk(RL-2.62,RW/2,0.5,0.95); listener(head,{x:(m1.x+m2.x)/2-head.x,z:(m1.z+m2.z)/2-head.z}); firingTriangle(m1,m2,head);
-    bed(RL-0.04-0.83,0.60,0.83,1.805);
-    cornerTrap(0,0); cornerTrap(0,RW); cornerTrap(RL,0); cornerTrap(RL,RW);
-    wallPanel(0.05,1.3,RW/2-0.55,'x'); wallPanel(0.05,1.3,RW/2+0.55,'x');   // front (west) behind monitors - OBSTRUCTED wall
-    wallPanel(RL-2.72,1.3,RW-0.05,'z'); wallPanel(RL-2.72,1.3,0.05,'z');    // 1st reflection N/S
-    wallPanel(RL-1.95,1.3,RW-0.05,'z'); wallPanel(RL-1.95,1.3,0.05,'z');    // 2nd reflection N/S
-    ceilingCloud(RL-2.55,RW/2-0.32); ceilingCloud(RL-2.55,RW/2+0.32);
-    coatStand(1.55,2.66,'x'); litterBox(1.95,0.27,'x');
-    mic(RL-1.05,1.00,1,-1);
-    enterArrow();
-  }
-}
 };
 
 /* ---------- side-panel copy ---------- */
 const NOTES={
-A:`<span class="tag">REALISTIC · keeps bed under window</span>
-<h2>Option A — fire down the 3.5 m length</h2>
-<p>Monitors on the clean east wall firing west — the long-axis setup pros recommend for small rooms. Listener at the 38% point, symmetric front, door & column safely behind you.</p>
-<h3>Fixes applied</h3>
-<div class="fix">Corner bass traps now <b>straddle all four vertical corners at 45°</b> (your noted "red panel direction" — they were flat/mis-angled before).</div>
-<div class="fix">First-reflection panels added on <b>both</b> side walls, same spot left & right.</div>
-<div class="fix">Desk narrowed & tilted off the bed; ceiling cloud over the mix spot.</div>
-<div class="fix warn">North reflection point lands on the <b>window</b> — that panel must be a deep free-standing/over-window absorber, not a curtain (curtains kill highs only, not the comb-filtering).</div>
-<div class="fix">Bed on the right deadens that wall — now MATCHED: the <b>Kata coat stand</b> (smoked oak 120×31×160, hung with clothes) stands over the south first-reflection zone as a movable hung-fabric absorber — the Studio SOS duvet-rail trick. Mids/highs only; corners keep the traps.</div>
-<div class="fix warn"><b>Litter box</b> (60×45×35) parks on the west wall at floor level — A leaves no door-side floor for it, one more practical knock on this option. Bag the NU-100 between sessions: litter dust attacks charged capsules.</div>
-<h3>Tracking / recording</h3>
-<p>Sing into the <b>SW corner</b> — a corner carrying a bass-trap panel — with your <b>back / side to the window curtain</b> so the glass can't slap. Cardioid rear-null faces the open room; ceiling cloud + diffuser overhead, reflection filter + pop filter on the NU-100, ~20 cm off. Mind the column at your shoulder.</p>`,
-B:`<span class="tag">YOUR IDEA · corrected</span>
-<h2>Option B — monitors on the door wall</h2>
-<p>Bed sits directly behind your head (a genuinely good spot). The catch: firing across the short 2.9 m, and a monitor lands near the door.</p>
-<h3>Fixes applied</h3>
-<div class="fix">Listener & desk <b>re-centred</b> on the room's mid-line — the original was 1.2 m vs 2.3 m off-centre, which skews the stereo image.</div>
-<div class="fix">Side walls treated symmetrically (1st + 2nd reflections) for a balanced image.</div>
-<div class="fix">Corner traps on all four corners; cloud over the seat.</div>
-<div class="fix warn">A monitor still overlaps the <b>door</b> — keep it shut while mixing; an open door is a big asymmetric hole.</div>
-<div class="fix warn">Short-axis firing puts you closer to the rear wall — acoustically the weakest of the three.</div>
-<div class="fix"><b>Kata coat stand</b> (clothes = hung-fabric absorber) parks on the west side wall between the panels, adding depth on the side the column already spoils.</div>
-<div class="fix warn"><b>Litter box</b> sits on the west wall north of the column, ~2.5 m from the SE vocal pocket. Cat out of the room during takes; bag the NU-100 between sessions.</div>
-<h3>Tracking / recording</h3>
-<p>Track in the <b>SE corner</b> (panel'd, clear of the door-wall monitors), <b>back to the window</b>. The bed nearby adds broadband absorption, so this room records more easily than it mixes. Face the panel'd corner; ceiling cloud + diffuser overhead, reflection filter + pop filter on the mic.</p>`,
-C:`<span class="tag">★ RECOMMENDED · textbook build</span>
+C:`<span class="tag">ALTERNATIVE · bed under window</span>
 <h2>Option C — reflection-free zone</h2>
 <p>Option A done strictly by the book: long-axis firing, listener dead-centre between the side walls, monitors pulled ~45 cm off the front wall, and a fully <b>symmetric</b> reflection-free zone.</p>
 <h3>Why it wins</h3>
@@ -739,7 +651,7 @@ C:`<span class="tag">★ RECOMMENDED · textbook build</span>
 <div class="fix warn"><b>Litter box</b> on the west wall at floor level, ~1.2 m behind the SW vocal pocket. Bag the NU-100 between sessions; cat out during takes.</div>
 <h3>Tracking / recording</h3>
 <p>Dedicated <b>SW corner pocket</b>, well behind the mix seat so the two jobs don't fight. Face the panel'd corner, back / side to the window curtain, ceiling cloud + diffuser overhead, reflection filter + pop filter on the NU-100. Drape a duvet to deepen the pocket; the cardioid null rejects the room behind you.</p>`,
-V1:`<span class="tag">NEW · bed on the near-door wall</span>
+V1:`<span class="tag">★ CONFIRMED · primary build</span>
 <h2>Option D — bed west, monitors fire west</h2>
 <p>Sofa bed moves onto the near-door (west) short wall; the desk + Footprint 03 monitors take the clean east wall and fire down the 3.5 m long axis. Listener at the 38% point, door &amp; column behind you.</p>
 <h3>Why it works</h3>
@@ -750,21 +662,10 @@ V1:`<span class="tag">NEW · bed on the near-door wall</span>
 <div class="fix"><b>Litter box</b> door-side on the south wall, floor level under the panels: cat-convenient, ~1.2 m from the mic — the max practical distance this plan allows. Bag the NU-100 between sessions.</div>
 <h3>Tracking / recording</h3>
 <p><b>Confirmed record position:</b> mic at <b>(1.05, 1.00)</b>, singer's <b>back INTO the treated SW corner, standing, firing NE down the long diagonal</b> — the absorber-behind-the-singer configuration (SOS duvet-rail trick, done with the Kata slid behind your shoulders). The frontal reflection returns late from the trapped NE corner; the cardioid's rear null faces the room; aim slightly off the desktop so the desk can't bounce back. Cat (and litter scooping) out of the room while tracking.</p>`,
-V2:`<span class="tag">NEW · mirror of D</span>
-<h2>Option E — bed east, monitors fire east</h2>
-<p>The same plan flipped: bed on the east wall, desk + monitors on the west wall firing east.</p>
-<h3>Heads-up</h3>
-<div class="fix warn">Monitors now sit on the OBSTRUCTED west wall — the column juts ~0.3 m in, plus the nook and door corner. The front pair can't be fully symmetric, so this reads weaker than D.</div>
-<div class="fix">Bed on the east wall still gives rear broadband absorption.</div>
-<div class="fix">Long-axis firing is retained.</div>
-<div class="fix"><b>Kata coat stand</b> covers the window's 2nd-reflection point (x≈1.55) — that's where E's window problem sits, not at the 1st.</div>
-<div class="fix warn"><b>Litter box</b> lands only ~0.9 m from E's SE vocal pocket — no better door-side spot exists in this mirror. Another reason E loses to D.</div>
-<h3>Tracking / recording</h3>
-<p>Vocal pocket in the panel'd SE corner off the bed foot, back/side to the window curtain.</p>`
 };
 
 /* ---------- render a version ---------- */
-let current='A';
+let current='V1';
 function show(v){
   current=v; clearRoot(); LAYOUTS[v].build();
   document.getElementById('side').innerHTML=NOTES[v];
@@ -810,7 +711,7 @@ if(window.ResizeObserver){new ResizeObserver(resize).observe(stageEl);}
    about the room centre so left/right match the 2D. (Labels are sprites — their
    x-scale is negated in label() so text stays readable.) */
 root.scale.x=-1; root.position.x=RL; shell.scale.x=-1; shell.position.x=RL;
-applyCam();show('A');resize();
+applyCam();show('V1');resize();
 requestAnimationFrame(resize);            // re-measure after first layout pass
 (function loop(){requestAnimationFrame(loop);renderer.render(scene,camera);})();
 
