@@ -180,7 +180,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--signal);outline-off
     <div class="section-head"><span class="section-num">03</span><h2 class="section-title">Acoustics &amp; Tracking</h2><span class="section-cjk">聲 學 ／ 收 音</span></div>
     <p><b>Mixing.</b> Desk and Barefoot Footprint&nbsp;03 sit on the clean east wall and fire west down the 3.5&nbsp;m axis; the sofa bed and Nao cabinet line the west wall behind you. Following GIK, the monitors go <b>back to ~5&nbsp;cm off the wall</b> (LED ~29&nbsp;cm) instead of sitting 30–90&nbsp;cm out, which pushes the front-wall SBIR dip from ~209&nbsp;Hz up to ~300&nbsp;Hz where the front panels can absorb it. Centres are 72&nbsp;cm off the side walls, the desk's back edge 30&nbsp;cm off the wall, and the ear 154&nbsp;cm off the east wall (44&nbsp;%). The rear-wall bounce (ear 196&nbsp;cm from the west wall, ≈&nbsp;44&nbsp;Hz) is too low for panels: only bass traps or an active trap reach it.</p>
     <p><b>With or without StudioTraps.</b> Everything above works without them. With six ASC StudioTraps, two stand at the side-wall points where the early and crosstalk reflections meet (north one 48&nbsp;cm off the wall to clear the Kata, south one 30&nbsp;cm off), and four stand in a row 86&nbsp;cm behind the ear, 25&nbsp;cm in front of the sofa, silver reflector strips toward the walls. For tracking, the same six become an ASC QuickSoundField Mini: a ~90&nbsp;cm horseshoe around the mic, reflectors toward the mic for a livelier sound, turned outward for a drier one.</p>
-    <p><b>Tracking.</b> The old SW-corner pocket is now cabinet + column, so the vocal spot moves mid-room: push the chair under the desk, mic centred 145&nbsp;cm off the west wall, singer ~37&nbsp;cm from it facing the desk, back to the sofa and the west-wall panels. Without StudioTraps a reflection filter sits behind the mic, its dead side toward the desk and monitors; with them the horseshoe replaces it.</p>
+    <p><b>Tracking.</b> The old SW-corner pocket is now cabinet + column, so the vocal spot moves mid-room: push the chair under the desk, mic 145&nbsp;cm off the west wall and 20&nbsp;cm north of the room's centre line (GIK: keep off modal peaks and nulls; the exact width centre sits on all of them), singer ~37&nbsp;cm from it facing the desk, back to the sofa and the west-wall panels. A 13th panel goes on the ceiling right above the vocal spot (GIK: "a panel or two on the ceiling above the talent and the microphone"), because mouth → ceiling → mic is the strongest early reflection left. Without StudioTraps a reflection filter sits behind the mic, its dead side toward the desk and monitors; GIK would rather put panels in a V there, so a free-standing panel is the upgrade. With StudioTraps the horseshoe replaces both.</p>
     <p><b>Furniture that works for a living.</b> The <b>Kata coat stand</b> (oak, 120×31×160&nbsp;cm), loaded with clothes and kept a few centimetres off the wall, doubles as a <b>movable hung-fabric absorber</b> — the same trick Studio&nbsp;SOS pulls with duvets on rails. It stands 65&nbsp;cm from the east wall on the window wall, over the window's reflection zone. It absorbs mids and highs only — the 45° corner traps stay in charge of the bass. With the sofa and cabinet filling the west corners, the rear pair of corner traps hangs high: above the sofa back (from 86&nbsp;cm) and above the cabinet (from 148&nbsp;cm, a shorter 120&nbsp;cm panel).</p>
     <p class="src">Reflection-filter use follows Sound on Sound's tests — a useful supplement, not a cure for the room. Full references below.</p>
   </section>
@@ -191,6 +191,8 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--signal);outline-off
       <li><a href="https://www.acousticsciences.com/product/studiotrap/" target="_blank" rel="noopener">Acoustic Sciences Corporation — StudioTrap</a></li>
       <li><a href="https://www.acousticsciences.com/artblog/who-what-where-when-and-why-of-the-quicksoundfield/" target="_blank" rel="noopener">ASC Art's Blog — Who, What, Where, When and Why of the QuickSoundField</a></li>
       <li><a href="https://shop.acousticsciences.com/pages/basics-recording-techniques" target="_blank" rel="noopener">ASC — Recording and Mixing with ASC Acoustics</a></li>
+      <li><a href="https://www.acousticsciences.com/quick-sound-field-users-guide/" target="_blank" rel="noopener">ASC — QuickSoundField User's Guide</a></li>
+      <li><a href="https://www.gikacoustics.com/voiceover-strategies-vocal-booth-isolation/" target="_blank" rel="noopener">GIK Acoustics — Voiceover Strategies</a></li>
       <li><a href="https://www.soundonsound.com/techniques/studio-sos-guide-monitoring-acoustic-treatment" target="_blank" rel="noopener">Sound on Sound — Studio SOS Guide to Monitoring &amp; Acoustic Treatment</a> · Mike Senior</li>
       <li><a href="https://www.soundonsound.com/sound-advice/q-home-studio-window-mirror-point" target="_blank" rel="noopener">Sound on Sound — Studio window at a mirror point</a></li>
       <li><a href="https://www.soundonsound.com/sound-advice/q-how-much-difference-does-mic-position-make-vocals" target="_blank" rel="noopener">Sound on Sound — How much difference does mic position make to vocals?</a></li>
@@ -514,9 +516,9 @@ function wallPanel(x,y,z,normalAxis){
   box(...dims,x,y,z,COL.panel,{rough:.95});
   edge(...dims,x,y,z,0x4a4b86);
 }
-function ceilingCloud(x,z){
-  box(0.6,0.08,1.2,x,2.42,z,COL.panel,{rough:.95});
-  edge(0.6,0.08,1.2,x,2.42,z,0x4a4b86);
+function ceilingCloud(x,z){            // 120 cm along x, 60 cm along z
+  box(1.2,0.08,0.6,x,2.42,z,COL.panel,{rough:.95,opacity:.4});   // see-through so the room below stays readable
+  edge(1.2,0.08,0.6,x,2.42,z,0x4a4b86);
 }
 // 45° corner bass trap straddling a vertical corner
 function cornerTrap(cx,cz,y=1.0,h=1.8){
@@ -616,9 +618,9 @@ function reflectionFilter(x,z,dx,dz){
 
 /* ---------- Option D (recommended GIK + ASC positions), 2 modes x StudioTraps on/off ---------- */
 const D={head:{x:1.96,z:RW/2}, m1:{x:3.33,z:0.72}, m2:{x:3.33,z:2.18},
-  mic:{x:1.45,z:RW/2}, singer:{x:1.08,z:RW/2},
+  mic:{x:1.45,z:RW/2+0.20}, singer:{x:1.08,z:RW/2+0.20},   // 20 cm north of the width centre-line
   trapsMix:[[2.62,2.42,-1,0],[2.62,0.30,-1,0],[1.10,1.00,-1,0],[1.10,1.30,-1,0],[1.10,1.60,-1,0],[1.10,1.90,-1,0]],
-  trapsRec:[[1.86,1.63],[1.86,1.27],[1.59,1.88],[1.59,1.02],[1.22,1.84],[1.22,1.06]]};
+  trapsRec:[[1.86,1.83],[1.86,1.47],[1.59,2.08],[1.59,1.22],[1.22,2.04],[1.22,1.26]]};
 function dRoom(){
   monitor(D.m1.x,D.m1.z,D.head,1); monitor(D.m2.x,D.m2.z,D.head,-1);
   desk(2.69,RW/2,1.02,1.37);                                               // back edge 30 cm off the east wall
@@ -630,6 +632,7 @@ function dRoom(){
   wallPanel(1.95,1.3,RW-0.05,'z'); wallPanel(1.95,1.3,0.05,'z');          // 2nd reflection N/S
   wallPanel(0.05,1.55,1.60,'x'); wallPanel(0.05,1.55,2.35,'x');           // west wall above the sofa
   ceilingCloud(2.59,RW/2-0.32); ceilingCloud(2.59,RW/2+0.32);
+  ceilingCloud(1.27,RW/2+0.20);                                            // 13th panel: ceiling over the vocal spot (GIK)
   coatStand(2.25,2.70,'x');
   enterArrow();
 }
@@ -664,9 +667,11 @@ rec:`<span class="tag">REC · no StudioTraps</span>
 <h2>Recording — mid-room</h2>
 <p>The old SW-corner spot is now cabinet + column, so the vocal spot moves mid-room.</p>
 <h3>Setup</h3>
-<div class="fix">Push the chair under the desk. Mic <b>145 cm off the west wall</b>, centred; singer ~<b>37 cm</b> from the mic, facing the desk.</div>
+<div class="fix">Push the chair under the desk. Mic <b>145 cm off the west wall</b>, <b>20 cm north</b> of the centre line (off the width-mode peak/null); singer ~<b>37 cm</b> from the mic, facing the desk.</div>
+<div class="fix">New ceiling panel right above you (GIK): it kills the strongest early reflection, mouth → ceiling (~120 cm up) → mic.</div>
 <div class="fix">Back to the sofa (~20 cm behind you) + west-wall panels: absorption behind the singer.</div>
-<div class="fix">Reflection filter behind the mic; its dead side faces the desk and monitors.</div>`,
+<div class="fix">Reflection filter behind the mic; its dead side faces the desk and monitors.</div>
+<div class="fix warn">GIK would add panels in a V behind the mic. The Kata stays put, so without StudioTraps the filter is all you have there; a free-standing panel or the StudioTraps fill that gap.</div>`,
 recT:`<span class="tag">REC · + 6 StudioTraps (QSF Mini)</span>
 <h2>Recording + StudioTraps</h2>
 <p>The same 6 traps make ASC's <b>QuickSoundField Mini</b>: a ~90 cm horseshoe around the mic, open toward the singer and the sofa.</p>
@@ -688,7 +693,7 @@ function show(){
 }
 function renderLegend(){
   document.getElementById('legend').innerHTML=`
-   <div class="row"><span class="sw" style="background:#6667AB"></span>acoustic panel / bass trap (×12) · StudioTrap</div>
+   <div class="row"><span class="sw" style="background:#6667AB"></span>acoustic panel / bass trap (×13) · StudioTrap</div>
    <div class="row"><span class="sw" style="background:#c7ccd1"></span>StudioTrap treble reflector side</div>
    <div class="row"><span class="sw" style="background:#141416"></span>mic stand · NU-100 Gold capsule</div>
    <div class="row"><span class="sw" style="background:#2f6f86"></span>sofa bed · ENTER arrow</div>
