@@ -146,8 +146,8 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--signal);outline-off
       <span class="grp">Mode</span>
       <button data-mode="mix" class="active">混音 Mix</button><button data-mode="rec">錄音 Rec</button>
       <span class="grp">StudioTrap</span>
-      <button data-traps="0" class="active">不加 Off</button><button data-traps="1">加 ×6 On</button>
-      <span class="keys">keys: M = mix/rec · T = traps</span>
+      <button data-traps="0" class="active">不加 Off</button><button data-traps="4">4 支</button><button data-traps="6">6 支</button>
+      <span class="keys">keys: M = mix/rec · T or 0/4/6 = traps</span>
     </div>
     <div class="viewer">
       <div id="stage">
@@ -170,8 +170,10 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--signal);outline-off
     <div class="section-head"><span class="section-num">02</span><h2 class="section-title">2D Top-Down Plans</h2><span class="section-cjk">平 面 圖</span></div>
     <div class="plans">
       <figure><img src="img/studio-2d-optionV1.png" alt="Mixing plan, no StudioTraps"><figcaption>Mix — no StudioTraps (recommended positions)</figcaption></figure>
+      <figure><img src="img/studio-2d-optionV1T4.png" alt="Mixing plan with 4 StudioTraps"><figcaption>Mix + 4 StudioTraps</figcaption></figure>
       <figure><img src="img/studio-2d-optionV1T.png" alt="Mixing plan with 6 StudioTraps"><figcaption>Mix + 6 StudioTraps</figcaption></figure>
       <figure><img src="img/studio-2d-optionR.png" alt="Recording plan, no StudioTraps"><figcaption>Rec — no StudioTraps, mid-room</figcaption></figure>
+      <figure><img src="img/studio-2d-optionRT4.png" alt="Recording plan with 4 StudioTraps"><figcaption>Rec + 4 StudioTraps (half QSF)</figcaption></figure>
       <figure><img src="img/studio-2d-optionRT.png" alt="Recording plan with a 6-StudioTrap QuickSoundField Mini"><figcaption>Rec + 6 StudioTraps (QSF Mini)</figcaption></figure>
     </div>
   </section>
@@ -179,7 +181,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--signal);outline-off
   <section class="section prose" id="acoustics">
     <div class="section-head"><span class="section-num">03</span><h2 class="section-title">Acoustics &amp; Tracking</h2><span class="section-cjk">聲 學 ／ 收 音</span></div>
     <p><b>Mixing.</b> Desk and Barefoot Footprint&nbsp;03 sit on the clean east wall and fire west down the 3.5&nbsp;m axis; the sofa bed and Nao cabinet line the west wall behind you. Following GIK, the monitors go <b>back to ~5&nbsp;cm off the wall</b> (LED ~29&nbsp;cm) instead of sitting 30–90&nbsp;cm out, which pushes the front-wall SBIR dip from ~209&nbsp;Hz up to ~300&nbsp;Hz where the front panels can absorb it. Centres are 72&nbsp;cm off the side walls, the desk's back edge 30&nbsp;cm off the wall, and the ear 154&nbsp;cm off the east wall (44&nbsp;%). The rear-wall bounce (ear 196&nbsp;cm from the west wall, ≈&nbsp;44&nbsp;Hz) is too low for panels: only bass traps or an active trap reach it.</p>
-    <p><b>With or without StudioTraps.</b> Everything above works without them. With six ASC StudioTraps, two stand at the side-wall points where the early and crosstalk reflections meet (north one 48&nbsp;cm off the wall to clear the Kata, south one 30&nbsp;cm off), and four stand in a row 86&nbsp;cm behind the ear, 25&nbsp;cm in front of the sofa, silver reflector strips toward the walls. For tracking, the same six become an ASC QuickSoundField Mini: a ~90&nbsp;cm horseshoe around the mic, reflectors toward the mic for a livelier sound, turned outward for a drier one.</p>
+    <p><b>With 0, 4 or 6 StudioTraps.</b> Everything above works without them. ASC names no 4-trap setup, so the 4-trap versions keep the four most important traps of the 6-trap ones: for mixing, the two side traps plus the two rear traps straight behind the head; for tracking, the closed half of the QSF ring behind and beside the mic. With six ASC StudioTraps, two stand at the side-wall points where the early and crosstalk reflections meet (north one 48&nbsp;cm off the wall to clear the Kata, south one 30&nbsp;cm off), and four stand in a row 86&nbsp;cm behind the ear, 25&nbsp;cm in front of the sofa, silver reflector strips toward the walls. For tracking, the same six become an ASC QuickSoundField Mini: a ~90&nbsp;cm horseshoe around the mic, reflectors toward the mic for a livelier sound, turned outward for a drier one.</p>
     <p><b>Tracking.</b> The old SW-corner pocket is now cabinet + column, so the vocal spot moves mid-room: push the chair under the desk, mic 145&nbsp;cm off the west wall and 20&nbsp;cm north of the room's centre line (GIK: keep off modal peaks and nulls; the exact width centre sits on all of them), singer ~37&nbsp;cm from it facing the desk, back to the sofa and the west-wall panels. A 13th panel goes on the ceiling right above the vocal spot (GIK: "a panel or two on the ceiling above the talent and the microphone"), because mouth → ceiling → mic is the strongest early reflection left. Without StudioTraps a reflection filter sits behind the mic, its dead side toward the desk and monitors; GIK would rather put panels in a V there, so a free-standing panel is the upgrade. With StudioTraps the horseshoe replaces both.</p>
     <p><b>Furniture that works for a living.</b> The <b>Kata coat stand</b> (oak, 120×31×160&nbsp;cm), loaded with clothes and kept a few centimetres off the wall, doubles as a <b>movable hung-fabric absorber</b> — the same trick Studio&nbsp;SOS pulls with duvets on rails. It stands 65&nbsp;cm from the east wall on the window wall, over the window's reflection zone. It absorbs mids and highs only — the 45° corner traps stay in charge of the bass. With the sofa and cabinet filling the west corners, the rear pair of corner traps hangs high: above the sofa back (from 86&nbsp;cm) and above the cabinet (from 148&nbsp;cm, a shorter 120&nbsp;cm panel).</p>
     <p class="src">Reflection-filter use follows Sound on Sound's tests — a useful supplement, not a cure for the room. Full references below.</p>
@@ -215,7 +217,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--signal);outline-off
 </main>
 
 <footer class="site-foot">
-  <p>27+ Home Studio · <a href="equipment.html">Gear List</a> · drag to orbit the 3D; switch Mix/Rec and StudioTraps with the buttons (or M / T).</p>
+  <p>27+ Home Studio · <a href="equipment.html">Gear List</a> · drag to orbit the 3D; switch Mix/Rec and 0/4/6 StudioTraps with the buttons (or M, T, 0/4/6).</p>
 </footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -636,19 +638,27 @@ function dRoom(){
   coatStand(2.25,2.70,'x');
   enterArrow();
 }
+// 4-trap subsets (ASC names no 4-trap setup): MIX keeps both side-wall intersection traps + the two rear traps straight
+// behind the head; REC keeps the closed end of the QSF ring (behind + beside the mic) and drops the pair at the singer's opening.
+D.trapsMix4=[0,1,3,4].map(i=>D.trapsMix[i]); D.trapsRec4=D.trapsRec.slice(0,4);
+function mixBuild(traps){ dRoom(); listener(D.head,{x:1,z:0},'seat 154 cm'); firingTriangle(D.m1,D.m2,D.head);
+  traps.forEach(([x,z,rx,rz])=>studioTrap(x,z,rx,rz)); }
+function recBuild(traps){ dRoom(); series7Chair(2.28,RW/2,Math.PI/2);    // chair pushed under the desk
+  if(!traps.length) reflectionFilter(D.mic.x,D.mic.z,1,0);
+  traps.forEach(([x,z])=>studioTrap(x,z,D.mic.x-x,D.mic.z-z));          // reflectors face the mic = live; turn outward = dry
+  mic(D.mic.x,D.mic.z,-1,0); singer(D.singer.x,D.singer.z,1,0); }
 const LAYOUTS={
-mix:{build(){ dRoom(); listener(D.head,{x:1,z:0},'seat 154 cm'); firingTriangle(D.m1,D.m2,D.head); }},
-mixT:{build(){ LAYOUTS.mix.build(); D.trapsMix.forEach(([x,z,rx,rz])=>studioTrap(x,z,rx,rz)); }},
-rec:{build(){ dRoom(); series7Chair(2.28,RW/2,Math.PI/2);               // chair pushed under the desk
-  reflectionFilter(D.mic.x,D.mic.z,1,0); mic(D.mic.x,D.mic.z,-1,0); singer(D.singer.x,D.singer.z,1,0); }},
-recT:{build(){ dRoom(); series7Chair(2.28,RW/2,Math.PI/2);
-  D.trapsRec.forEach(([x,z])=>studioTrap(x,z,D.mic.x-x,D.mic.z-z));      // reflectors face the mic = live; turn outward = dry
-  mic(D.mic.x,D.mic.z,-1,0); singer(D.singer.x,D.singer.z,1,0); }},
+mix0:{build(){ mixBuild([]); }},
+mix4:{build(){ mixBuild(D.trapsMix4); }},
+mix6:{build(){ mixBuild(D.trapsMix); }},
+rec0:{build(){ recBuild([]); }},
+rec4:{build(){ recBuild(D.trapsRec4); }},
+rec6:{build(){ recBuild(D.trapsRec); }},
 };
 
 /* ---------- side-panel copy ---------- */
 const NOTES={
-mix:`<span class="tag">MIX · no StudioTraps</span>
+mix0:`<span class="tag">MIX · no StudioTraps</span>
 <h2>Mixing — recommended positions</h2>
 <p>Desk + Footprint 03 on the clean east wall, firing west down the 3.5 m axis. Sofa bed and Nao cabinet on the west wall behind you.</p>
 <h3>What moved (GIK + ASC)</h3>
@@ -656,14 +666,21 @@ mix:`<span class="tag">MIX · no StudioTraps</span>
 <div class="fix">Centres <b>72 cm off the side walls</b> (spacing 146 cm), desk back edge <b>30 cm</b> off the wall.</div>
 <div class="fix">Ear <b>154 cm off the east wall</b> (44 %), triangle ~150 cm, tweeters at ear height.</div>
 <div class="fix warn">Rear-wall bounce (ear 196 cm from the west wall) ≈ <b>44 Hz</b>. Panels can't touch that; only bass traps / an AVAA can.</div>`,
-mixT:`<span class="tag">MIX · + 6 StudioTraps</span>
-<h2>Mixing + StudioTraps</h2>
+mix4:`<span class="tag">MIX · + 4 StudioTraps</span>
+<h2>Mixing + 4 StudioTraps</h2>
+<p>Same positions. ASC names no 4-trap setup, so this keeps the four that matter most from the 6-trap layout.</p>
+<h3>Placement</h3>
+<div class="fix"><b>2 side traps</b> at 260–265 cm from the west wall, where the early and crosstalk reflections meet: north one <b>48 cm</b> off the wall (clears the Kata), south one <b>30 cm</b> off.</div>
+<div class="fix"><b>2 rear traps</b> straight behind your head, 86 cm back (110 cm from the west wall), 30 cm apart.</div>
+<div class="fix">Silver reflector strip faces the walls; the absorbing side faces you.</div>`,
+mix6:`<span class="tag">MIX · + 6 StudioTraps</span>
+<h2>Mixing + 6 StudioTraps</h2>
 <p>Same positions. The 6 traps go where ASC's AttackWall / side-wall method puts them.</p>
 <h3>Placement</h3>
 <div class="fix"><b>2 side traps</b> at 260–265 cm from the west wall, where the early and crosstalk reflections meet: north one <b>48 cm</b> off the wall (clears the Kata), south one <b>30 cm</b> off.</div>
 <div class="fix"><b>4 rear traps</b> in a row 86 cm behind the ear (x 110 cm from the west wall, 30 cm apart), 25 cm in front of the sofa.</div>
 <div class="fix">Silver reflector strip faces the walls; the absorbing side faces you.</div>`,
-rec:`<span class="tag">REC · no StudioTraps</span>
+rec0:`<span class="tag">REC · no StudioTraps</span>
 <h2>Recording — mid-room</h2>
 <p>The old SW-corner spot is now cabinet + column, so the vocal spot moves mid-room.</p>
 <h3>Setup</h3>
@@ -672,8 +689,15 @@ rec:`<span class="tag">REC · no StudioTraps</span>
 <div class="fix">Back to the sofa (~20 cm behind you) + west-wall panels: absorption behind the singer.</div>
 <div class="fix">Reflection filter behind the mic; its dead side faces the desk and monitors.</div>
 <div class="fix warn">GIK would add panels in a V behind the mic. The Kata stays put, so without StudioTraps the filter is all you have there; a free-standing panel or the StudioTraps fill that gap.</div>`,
-recT:`<span class="tag">REC · + 6 StudioTraps (QSF Mini)</span>
-<h2>Recording + StudioTraps</h2>
+rec4:`<span class="tag">REC · + 4 StudioTraps (half QSF)</span>
+<h2>Recording + 4 StudioTraps</h2>
+<p>The closed half of ASC's ~90 cm QSF ring: four traps behind and beside the mic, open toward you and the sofa.</p>
+<h3>Setup</h3>
+<div class="fix">They shield the mic from the desk, monitors and side walls; the sofa and west-wall panels cover your back.</div>
+<div class="fix">Reflector strips <b>toward the mic = livelier</b>; <b>outward = drier</b>. Keep the reflection filter if it still sounds roomy.</div>
+<div class="fix warn">ASC names no 4-trap vocal setup; its smallest ring (QSF Mini) is 6. This is the best 4-trap subset of it.</div>`,
+rec6:`<span class="tag">REC · + 6 StudioTraps (QSF Mini)</span>
+<h2>Recording + 6 StudioTraps</h2>
 <p>The same 6 traps make ASC's <b>QuickSoundField Mini</b>: a ~90 cm horseshoe around the mic, open toward the singer and the sofa.</p>
 <h3>Setup</h3>
 <div class="fix">Mic at the centre, singer at the opening ~37 cm away; no reflection filter needed.</div>
@@ -682,13 +706,13 @@ recT:`<span class="tag">REC · + 6 StudioTraps (QSF Mini)</span>
 };
 
 /* ---------- render: two switches (mode x StudioTraps) ---------- */
-const state={mode:'mix',traps:false};
+const state={mode:'mix',traps:0};
 function show(){
-  const k=state.mode+(state.traps?'T':'');
+  const k=state.mode+state.traps;
   clearRoot(); LAYOUTS[k].build();
   document.getElementById('side').innerHTML=NOTES[k];
   document.querySelectorAll('.verbtns [data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===state.mode));
-  document.querySelectorAll('.verbtns [data-traps]').forEach(b=>b.classList.toggle('active',(b.dataset.traps==='1')===state.traps));
+  document.querySelectorAll('.verbtns [data-traps]').forEach(b=>b.classList.toggle('active',+b.dataset.traps===state.traps));
   renderLegend();
 }
 function renderLegend(){
@@ -703,12 +727,13 @@ function renderLegend(){
    <div class="row"><span class="sw" style="background:#5A4A3B"></span>Kata coat stand + clothes (movable absorber)</div>`;
 }
 document.querySelectorAll('.verbtns [data-mode]').forEach(b=>b.addEventListener('click',()=>{state.mode=b.dataset.mode;show();}));
-document.querySelectorAll('.verbtns [data-traps]').forEach(b=>b.addEventListener('click',()=>{state.traps=b.dataset.traps==='1';show();}));
+document.querySelectorAll('.verbtns [data-traps]').forEach(b=>b.addEventListener('click',()=>{state.traps=+b.dataset.traps;show();}));
 document.addEventListener('keydown',e=>{
   if(e.target.closest&&e.target.closest('input,textarea'))return;
   const k=e.key.toLowerCase();
   if(k==='m'){state.mode=state.mode==='mix'?'rec':'mix';show();}
-  else if(k==='t'){state.traps=!state.traps;show();}
+  else if(k==='t'){state.traps={0:4,4:6,6:0}[state.traps];show();}
+  else if(k==='0'||k==='4'||k==='6'){state.traps=+k;show();}
 });
 
 /* ---------- tools ---------- */
