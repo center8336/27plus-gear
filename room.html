@@ -233,11 +233,11 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--signal);outline-off
    27+ control/record room — 3D preview
    Room frame: x = 0(west) .. 3.5(east) ; z = 0(south/door) .. 2.9(north/window) ; y = height 0..2.7
    Colours (deliberately only TWO accents): panels = Deep Purple #6667AB, mic stand = Off-Black #141416.
-   Desk/bed keep prior colours; ENTER arrow = bed colour.
+   Desk = walnut + birch-ply edges (user's custom desk); bed keeps prior colour; ENTER arrow = bed colour.
    ============================================================ */
 const RL=3.5, RW=2.9, H=2.7, HB=2.4;     // length(x), depth(z), ceiling, beam soffit
 const COL = {
-  panel:0x6667AB, offblack:0x141416, bed:0x2f6f86, desk:0xcaa86e,
+  panel:0x6667AB, offblack:0x141416, bed:0x2f6f86, desk:0x4a2e20, walnut:0x4f3122, walnutTop:0x3a2317, birch:0xd8c09a, rack:0x2a2b2e,
   monBody:0x16181c, monSilver:0xc7ccd1, gold:0xC9A227,
   floor:0xf1ede3, wall:0xe7e3d9, window:0x3b82c4, door:0xb8814a,
   column:0x9c968a, ac:0xcdd6e6, beam:0x8a93a3, chair:0x8a8f9c, head:0xd98a4f,
@@ -408,10 +408,39 @@ function monitor(x,z,head,flip=1){
   base.position.y=0.02;g.add(base);
   g.position.set(x,0,z);g.rotation.y=ang;root.add(g);
 }
-function desk(cx,cz,w,d){ // w along x, d along z
-  box(w,0.04,d,cx,0.74,cz,COL.desk,{rough:.7});
-  [[-w/2+0.05,-d/2+0.05],[w/2-0.05,-d/2+0.05],[-w/2+0.05,d/2-0.05],[w/2-0.05,d/2-0.05]]
-    .forEach(([ox,oz])=>box(0.05,0.72,0.05,cx+ox,0.36,cz+oz,COL.desk,{rough:.7}));
+function desk(cx,cz,w,d){ // custom walnut/birch-ply desk (user's CAD: 137 W x 102 D x 76 H); w = depth along x, d = width along z; user sits on the -x side
+  const x0=cx-w/2, zL=cz-d/2, zR=cz+d/2, T=0.03, RACK=0.52, cT=0.02;
+  const P=(u,v)=>[u/100,v/100];
+  const wal=new THREE.MeshStandardMaterial({color:COL.walnut,roughness:.62,side:THREE.DoubleSide});
+  const topM=new THREE.MeshStandardMaterial({color:COL.walnutTop,roughness:.5,side:THREE.DoubleSide});
+  const birch=new THREE.LineBasicMaterial({color:COL.birch});
+  function slab(pts,z,t,mat){ // profile in (u,v) cm, extruded t metres along +z from z
+    const sh=new THREE.Shape(); pts.forEach(([u,v],i)=>{const [a,b]=P(u,v); i?sh.lineTo(a,b):sh.moveTo(a,b);});
+    const g=new THREE.ExtrudeGeometry(sh,{depth:t,bevelEnabled:false});
+    const m=new THREE.Mesh(g,mat); m.position.set(x0,0,z); root.add(m);
+    const e=new THREE.LineSegments(new THREE.EdgesGeometry(g,20),birch); e.position.copy(m.position); root.add(e);
+  }
+  // end panels: front wing + leg + foot (CAD side elevation), top runs flat to the back
+  const END=[[0,76],[96,76],[96,66],[72,56.7],[77,4.6],[83.9,3],[84.3,0],[14.3,0],[13.9,4],[46.6,6.5],[42.5,48.8],[34.4,53.2],[5.5,55.7],[0,73]];
+  slab(END,zL,T,wal); slab(END,zR-T,T,wal);
+  // desktop: full-width front 46 cm, rear wings either side of the sloped rack bay
+  const iL=zL+T, iR=zR-T, rL=cz-RACK/2, rR=cz+RACK/2;
+  const top=(u0,u1,za,zb)=>{const m=box((u1-u0)/100,T,zb-za,x0+(u0+u1)/200,0.76-T/2,(za+zb)/2,COL.walnutTop,{rough:.5});
+    edge((u1-u0)/100,T,zb-za,x0+(u0+u1)/200,0.76-T/2,(za+zb)/2,COL.birch);};
+  top(0,46.6,zL,zR); top(46.6,96,iL,rL); top(46.6,96,rR,iR);
+  // rack bay cheeks (CAD rear outline) + sloped rack rail plate
+  const CHEEK=[[46.6,76],[83.7,86],[102,67.5],[92.4,44.7],[57.7,35.3],[45.6,74]];
+  slab(CHEEK,rL-cT,cT,wal); slab(CHEEK,rR,cT,wal);
+  const a=P(68.6,82.3), b=P(83.9,66.5), L=Math.hypot(b[0]-a[0],b[1]-a[1]);
+  const rail=box(L,0.006,RACK,x0+(a[0]+b[0])/2,(a[1]+b[1])/2,cz,COL.rack,{rough:.5,metal:.3});
+  rail.rotation.z=Math.atan2(b[1]-a[1],b[0]-a[0]);
+  // slanted modesty board under the desktop (CAD 45.6,74 -> 57.7,28.5), full inner width
+  const c=P(45.6,74), f=P(57.7,28.5), Lb=Math.hypot(f[0]-c[0],f[1]-c[1]);
+  const mb=box(Lb,0.018,iR-iL,x0+(c[0]+f[0])/2,(c[1]+f[1])/2,cz,COL.walnut,{rough:.62});
+  mb.rotation.z=Math.atan2(f[1]-c[1],f[0]-c[0]);
+  // pull-out keyboard tray just under the front of the desktop
+  box(0.40,0.02,iR-iL-0.01,x0+0.24,0.63,cz,COL.walnut,{rough:.62});
+  box(0.02,0.04,iR-iL-0.01,x0+0.04,0.64,cz,COL.birch,{rough:.7});
 }
 // small gradient env map so the chrome legs read as polished metal (not flat black)
 const CHAIR_ENV=(function(){const cv=document.createElement('canvas');cv.width=16;cv.height=64;const g=cv.getContext('2d');
@@ -740,7 +769,7 @@ function renderLegend(){
    <div class="row"><span class="sw" style="background:#141416"></span>mic stand · NU-100 Gold capsule</div>
    <div class="row"><span class="sw" style="background:#2f6f86"></span>sofa bed · ENTER arrow</div>
    <div class="row"><span class="sw" style="background:#3a3430"></span>Nao cabinet</div>
-   <div class="row"><span class="sw" style="background:#caa86e"></span>desk</div>
+   <div class="row"><span class="sw" style="background:#4a2e20"></span>desk (walnut / birch ply)</div>
    <div class="row"><span class="sw" style="background:#16181c;border:1px solid #c7ccd1"></span>Barefoot Footprint 03</div>
    <div class="row"><span class="sw" style="background:#5A4A3B"></span>Kata coat stand + clothes (movable absorber)</div>`;
 }
