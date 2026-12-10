@@ -380,32 +380,51 @@ buildShell();
 function clearRoot(){ while(root.children.length) root.remove(root.children[0]); }
 
 // monitor: Barefoot Footprint 03 - true 3-way: wide Footprint-Gray cabinet 33.7x22.9x23.5,
-// silver sub-baffle (1in ring tweeter above 3.5in mid) beside the 6.5in aluminium woofer. Mirrored pair via flip.
-function monitor(x,z,head,flip=1){
+// silver sub-baffle (ring tweeter above 3.5in mid) beside the 6.5in woofer; user's pair has the silver baffles OUTBOARD. Mirrored via flip.
+function monitor(x,z,head,flip=1){ // Barefoot Footprint03 (337 W x 229 H x 235 D mm) on a Sound Anchors Footprint stand (38", 12x8" top, 14x14" H-base)
   const ang=Math.atan2(head.x-x, head.z-z); // face the head
   const g=new THREE.Group();
-  const W=0.337,HH=0.229,DD=0.235,yC=1.20;
-  const grey=new THREE.MeshStandardMaterial({color:0x3b3e43,roughness:.85});
-  const silver=new THREE.MeshStandardMaterial({color:0xc7ccd1,roughness:.35,metalness:.6});
-  const dark=new THREE.MeshStandardMaterial({color:0x141416,roughness:.5});
-  const body=new THREE.Mesh(new THREE.BoxGeometry(W,HH,DD),grey);
-  body.position.y=yC;g.add(body);
-  // silver sub-baffle plate (tweeter + mid column)
-  const plate=new THREE.Mesh(new THREE.BoxGeometry(0.095,0.20,0.008),silver);
-  plate.position.set(-0.10*flip,yC,DD/2);g.add(plate);
-  function driver(ox,oy,r,mat,depth=0.018){
-    const d=new THREE.Mesh(new THREE.CylinderGeometry(r,r,depth,24),mat);
-    d.rotation.x=Math.PI/2;d.position.set(ox,yC+oy,DD/2+0.006);g.add(d);return d;}
-  driver(-0.10*flip, 0.055,0.021,dark);                 // 1in ring tweeter (top of plate)
-  driver(-0.10*flip,-0.050,0.042,dark);                 // 3.5in mid (bottom of plate)
-  driver( 0.062*flip, 0.0,  0.078,silver,0.02);         // 6.5in aluminium woofer
-  driver( 0.062*flip, 0.0,  0.030,dark,0.026);          // woofer dust cap
-  const stand=new THREE.Mesh(new THREE.CylinderGeometry(0.03,0.04,yC-HH/2,12),
-    new THREE.MeshStandardMaterial({color:COL.offblack,roughness:.6}));
-  stand.position.y=(yC-HH/2)/2;g.add(stand);
-  const base=new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.16,0.03,20),
-    new THREE.MeshStandardMaterial({color:COL.offblack,roughness:.6}));
-  base.position.y=0.02;g.add(base);
+  const W=0.337,HH=0.229,DD=0.235,SH=0.965,yC=SH+0.012+HH/2;
+  const grey=new THREE.MeshStandardMaterial({color:0x34363a,roughness:.9});
+  const dark=new THREE.MeshStandardMaterial({color:0x111214,roughness:.55});
+  const rubber=new THREE.MeshStandardMaterial({color:0x1b1c1e,roughness:.8});
+  const cone=new THREE.MeshStandardMaterial({color:0xdcdbd6,roughness:.5});
+  const steel=new THREE.MeshStandardMaterial({color:0x1a1a1c,roughness:.75,metalness:.25});
+  const fz=DD/2;                                                     // front face z
+  // cabinet with softly rounded edges
+  { const r=0.02, sh=new THREE.Shape(); sh.moveTo(-W/2+r,-HH/2); sh.lineTo(W/2-r,-HH/2); sh.quadraticCurveTo(W/2,-HH/2,W/2,-HH/2+r);
+    sh.lineTo(W/2,HH/2-r); sh.quadraticCurveTo(W/2,HH/2,W/2-r,HH/2); sh.lineTo(-W/2+r,HH/2); sh.quadraticCurveTo(-W/2,HH/2,-W/2,HH/2-r);
+    sh.lineTo(-W/2,-HH/2+r); sh.quadraticCurveTo(-W/2,-HH/2,-W/2+r,-HH/2);
+    const geo=new THREE.ExtrudeGeometry(sh,{depth:DD-0.012,bevelEnabled:true,bevelThickness:0.006,bevelSize:0.004,bevelSegments:3});
+    const m=new THREE.Mesh(geo,grey); m.position.set(0,yC,-DD/2+0.006); g.add(m);
+    const plinth=new THREE.Mesh(new THREE.BoxGeometry(W-0.03,0.012,DD-0.03),dark); plinth.position.set(0,SH+0.006,0); g.add(plinth); }
+  const disc=(r,depth,mat,ox,oy,oz=fz)=>{const d=new THREE.Mesh(new THREE.CylinderGeometry(r,r,depth,40),mat);d.rotation.x=Math.PI/2;d.position.set(ox,yC+oy,oz+depth/2);g.add(d);return d;};
+  // 6.5in woofer: black flange + screws, rubber surround, white cone, dark dome cap
+  const wx=-0.072*flip;
+  disc(0.092,0.004,dark,wx,0);
+  for(let i=0;i<6;i++){const a=i*Math.PI/3+Math.PI/6; disc(0.0045,0.007,steel,wx+Math.cos(a)*0.086,Math.sin(a)*0.086);}
+  disc(0.080,0.008,rubber,wx,0); disc(0.064,0.010,cone,wx,0);
+  { const cap=new THREE.Mesh(new THREE.SphereGeometry(0.034,28,14,0,Math.PI*2,0,Math.PI/2.6),dark); cap.rotation.x=Math.PI/2; cap.position.set(wx,yC,fz+0.004); g.add(cap); }
+  // silver sub-baffle with the BAREFOOT logo; ring tweeter above the 3.5in mid
+  const px=0.104*flip;
+  { const cv=document.createElement('canvas');cv.width=128;cv.height=224;const c=cv.getContext('2d');
+    const gr=c.createLinearGradient(0,0,128,224);gr.addColorStop(0,'#e6e7e8');gr.addColorStop(1,'#bfc2c5');c.fillStyle=gr;roundRect(c,0,0,128,224,12);c.fill();
+    c.font='bold 15px Arial';c.textAlign='center';c.lineWidth=1;c.strokeStyle='#2a2b2e';c.strokeText('BAREFOOT',64,212);
+    const t=new THREE.CanvasTexture(cv);t.anisotropy=4;t.wrapS=THREE.RepeatWrapping;t.repeat.x=-1;t.offset.x=1;   // root is mirrored in x
+    const pl=new THREE.Mesh(new THREE.PlaneGeometry(0.112,0.196),new THREE.MeshStandardMaterial({map:t,roughness:.35,metalness:.35,transparent:true}));
+    pl.position.set(px,yC,fz+0.0015);g.add(pl); }
+  disc(0.036,0.006,dark,px,0.052); disc(0.022,0.008,rubber,px,0.052); disc(0.008,0.014,new THREE.MeshStandardMaterial({color:0xb9bcc0,metalness:.8,roughness:.3}),px,0.052);
+  disc(0.044,0.006,dark,px,-0.035); disc(0.034,0.009,rubber,px,-0.035); disc(0.016,0.012,dark,px,-0.035);
+  disc(0.0025,0.003,new THREE.MeshStandardMaterial({color:0x222222}),px,0.006);   // status LED hole
+  // side passive radiator / port, both sides
+  [-1,1].forEach(sd=>{const p=new THREE.Mesh(new THREE.CylinderGeometry(0.055,0.055,0.006,32),dark);p.rotation.z=Math.PI/2;p.position.set(sd*(W/2+0.003),yC,-0.02);g.add(p);
+    const q=new THREE.Mesh(new THREE.TorusGeometry(0.055,0.006,10,32),rubber);q.rotation.y=Math.PI/2;q.position.set(sd*(W/2+0.004),yC,-0.02);g.add(q);});
+  // Sound Anchors stand: 12x8in top plate, square steel column, H-shaped 14x14in base on 4 spikes
+  { const top=new THREE.Mesh(new THREE.BoxGeometry(0.305,0.01,0.203),steel); top.position.y=SH-0.005; g.add(top);
+    const col=new THREE.Mesh(new THREE.BoxGeometry(0.075,SH-0.045,0.075),steel); col.position.y=(SH-0.045)/2+0.035; g.add(col);
+    [-1,1].forEach(sd=>{const rail=new THREE.Mesh(new THREE.BoxGeometry(0.05,0.035,0.356),steel); rail.position.set(sd*0.153,0.0175+0.012,0); g.add(rail);
+      [-1,1].forEach(fb=>{const sp=new THREE.Mesh(new THREE.ConeGeometry(0.008,0.012,10),new THREE.MeshStandardMaterial({color:0x8a8d91,metalness:.8,roughness:.3}));sp.rotation.x=Math.PI;sp.position.set(sd*0.153,0.006,fb*0.16);g.add(sp);});});
+    const cross=new THREE.Mesh(new THREE.BoxGeometry(0.306,0.035,0.06),steel); cross.position.set(0,0.0295,0); g.add(cross); }
   g.position.set(x,0,z);g.rotation.y=ang;root.add(g);
 }
 // birch-ply edge texture (photo-matched): cream layers, thin brown glue lines, walnut veneer faces
