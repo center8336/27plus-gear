@@ -182,7 +182,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--signal);outline-off
     <div class="section-head"><span class="section-num">03</span><h2 class="section-title">Acoustics &amp; Tracking</h2><span class="section-cjk">聲 學 ／ 收 音</span></div>
     <p><b>Mixing.</b> Desk and Barefoot Footprint&nbsp;03 sit on the clean east wall and fire west down the 3.5&nbsp;m axis; the sofa bed and Nao cabinet line the west wall behind you. Following GIK, the monitors go as close to the wall as their ~28° toe-in allows: rear corner 5&nbsp;cm off, front ~34&nbsp;cm, which moves the front-wall SBIR dip from ~209&nbsp;Hz to ~250&nbsp;Hz. Centres are 75&nbsp;cm off the side walls (spacing 140&nbsp;cm) so they clear the front-corner traps, the desk's back edge sits 30&nbsp;cm off the wall, and the ear 154&nbsp;cm off the east wall (44&nbsp;%). Each front corner gets two stacked GIK FlexRange 70&nbsp;Hz Range Limiter bass trap panels (60×120×19&nbsp;cm, 0–240&nbsp;cm high) — GIK's advice is thick 70/50&nbsp;Hz panels in corners and 90&nbsp;Hz panels at reflection points — aimed at the 59&nbsp;Hz (width) and 64&nbsp;Hz (height) modes. The six Full Range 90&nbsp;Hz panels go on the ceiling: four over the mix seat's ceiling bounce, two over the vocal spot. The rear-wall bounce (ear 196&nbsp;cm from the west wall, ≈&nbsp;44&nbsp;Hz) is too low for panels: only bass traps or an active trap reach it.</p>
     <p><b>With 0, 4 or 6 StudioTraps.</b> Everything above works without them. ASC names no 4-trap setup, so the 4-trap versions keep the four most important traps of the 6-trap ones: for mixing, the two side traps plus the two rear traps straight behind the head; for tracking, the closed half of the QSF ring behind and beside the mic. With six ASC StudioTraps, two stand at the side-wall points where the early and crosstalk reflections meet (north one 48&nbsp;cm off the wall to clear the Kata, south one 30&nbsp;cm off), and four stand in a row 86&nbsp;cm behind the ear, 25&nbsp;cm in front of the sofa, silver reflector strips toward the walls. For tracking, the same six become an ASC QuickSoundField Mini: a ~90&nbsp;cm horseshoe around the mic, reflectors toward the mic for a livelier sound, turned outward for a drier one.</p>
-    <p><b>Tracking.</b> The old SW-corner pocket is now cabinet + column, so the vocal spot moves mid-room: push the chair under the desk, mic 145&nbsp;cm off the west wall and 20&nbsp;cm north of the room's centre line (GIK: keep off modal peaks and nulls; the exact width centre sits on all of them), singer ~37&nbsp;cm from it facing the desk, back to the sofa and the west-wall panels. Two of the ceiling panels sit right above the vocal spot (GIK: "a panel or two on the ceiling above the talent and the microphone"), because mouth → ceiling → mic is the strongest early reflection left. Without StudioTraps a reflection filter plus a free-standing GIK panel on a FlexRange stand sit behind the mic (the panel 45&nbsp;cm back), following GIK's advice to put absorption behind the microphone; when mixing, that panel parks by the south wall. With StudioTraps the horseshoe replaces both.</p>
+    <p><b>Tracking.</b> The old SW-corner pocket is now cabinet + column, so the vocal spot moves mid-room: park the Aeron in the gap south of the desk (its arms don&rsquo;t clear the keyboard drawer), mic 145&nbsp;cm off the west wall and 20&nbsp;cm north of the room's centre line (GIK: keep off modal peaks and nulls; the exact width centre sits on all of them), singer ~37&nbsp;cm from it facing the desk, back to the sofa and the west-wall panels. Two of the ceiling panels sit right above the vocal spot (GIK: "a panel or two on the ceiling above the talent and the microphone"), because mouth → ceiling → mic is the strongest early reflection left. Without StudioTraps a reflection filter plus a free-standing GIK panel on a FlexRange stand sit behind the mic (the panel 45&nbsp;cm back), following GIK's advice to put absorption behind the microphone; when mixing, that panel parks by the south wall. With StudioTraps the horseshoe replaces both.</p>
     <p><b>Furniture that works for a living.</b> The <b>Kata coat stand</b> (oak, 120×31×160&nbsp;cm), loaded with clothes and kept a few centimetres off the wall, doubles as a <b>movable hung-fabric absorber</b> — the same trick Studio&nbsp;SOS pulls with duvets on rails. It stands 65&nbsp;cm from the east wall on the window wall, over the window's reflection zone. It absorbs mids and highs only — the 45° corner traps stay in charge of the bass. With the sofa and cabinet filling the west corners, the rear pair of corner traps hangs high: above the sofa back (from 86&nbsp;cm) and above the cabinet (from 148&nbsp;cm, a shorter 120&nbsp;cm panel).</p>
     <p class="src">Reflection-filter use follows Sound on Sound's tests — a useful supplement, not a cure for the room. Full references below.</p>
   </section>
@@ -237,7 +237,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--signal);outline-off
    ============================================================ */
 const RL=3.5, RW=2.9, H=2.7, HB=2.4;     // length(x), depth(z), ceiling, beam soffit
 const COL = {
-  panel:0x6667AB, offblack:0x141416, bed:0x2f6f86, desk:0x4a2e20, walnut:0x4f3122, walnutTop:0x3a2317, birch:0xd8c09a, rack:0x2a2b2e,
+  panel:0x6667AB, offblack:0x141416, bed:0x2f6f86, desk:0x4a2e20, walnut:0x4f3122, walnutTop:0x3a2317, birch:0xc9a677, rack:0x2a2b2e,
   monBody:0x16181c, monSilver:0xc7ccd1, gold:0xC9A227,
   floor:0xf1ede3, wall:0xe7e3d9, window:0x3b82c4, door:0xb8814a,
   column:0x9c968a, ac:0xcdd6e6, beam:0x8a93a3, chair:0x8a8f9c, head:0xd98a4f,
@@ -410,37 +410,58 @@ function monitor(x,z,head,flip=1){
 }
 function desk(cx,cz,w,d){ // custom walnut/birch-ply desk (user's CAD: 137 W x 102 D x 76 H); w = depth along x, d = width along z; user sits on the -x side
   const x0=cx-w/2, zL=cz-d/2, zR=cz+d/2, T=0.03, RACK=0.52, cT=0.02;
-  const P=(u,v)=>[u/100,v/100];
-  const wal=new THREE.MeshStandardMaterial({color:COL.walnut,roughness:.62,side:THREE.DoubleSide});
-  const topM=new THREE.MeshStandardMaterial({color:COL.walnutTop,roughness:.5,side:THREE.DoubleSide});
-  const birch=new THREE.LineBasicMaterial({color:COL.birch});
-  function slab(pts,z,t,mat){ // profile in (u,v) cm, extruded t metres along +z from z
+  const P=(u,v)=>[u/100,v/100], X=u=>x0+u/100;
+  const wal=new THREE.MeshStandardMaterial({color:COL.walnut,roughness:.6,side:THREE.DoubleSide});
+  const topM=new THREE.MeshStandardMaterial({color:COL.walnutTop,roughness:.45,side:THREE.DoubleSide});
+  const bir=new THREE.MeshStandardMaterial({color:COL.birch,roughness:.7,side:THREE.DoubleSide});
+  const blk=new THREE.MeshStandardMaterial({color:COL.rack,roughness:.45,metalness:.4});
+  const seamM=new THREE.MeshStandardMaterial({color:0x1a110c,roughness:1});
+  function add(geo,mat,x,y,z,rz){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);if(rz)m.rotation.z=rz;root.add(m);return m;}
+  // plywood box: walnut faces top/bottom (+y/-y), birch on every cut edge
+  const ply=(w_,h_,d_,x,y,z,face=topM)=>add(new THREE.BoxGeometry(w_,h_,d_),[bir,bir,face,face,bir,bir],x,y,z);
+  // profile (u,v cm) extruded along +z: walnut faces, birch edges (ExtrudeGeometry groups: 0 caps, 1 sides)
+  function slab(pts,z,t,face=wal){
     const sh=new THREE.Shape(); pts.forEach(([u,v],i)=>{const [a,b]=P(u,v); i?sh.lineTo(a,b):sh.moveTo(a,b);});
-    const g=new THREE.ExtrudeGeometry(sh,{depth:t,bevelEnabled:false});
-    const m=new THREE.Mesh(g,mat); m.position.set(x0,0,z); root.add(m);
-    const e=new THREE.LineSegments(new THREE.EdgesGeometry(g,20),birch); e.position.copy(m.position); root.add(e);
+    add(new THREE.ExtrudeGeometry(sh,{depth:t,bevelEnabled:false}),[face,bir],x0,0,z);
   }
-  // end panels: front wing + leg + foot (CAD side elevation), top runs flat to the back
+  // segment helper: thin board lying on the line (u1,v1)->(u2,v2)
+  function seg(u1,v1,u2,v2,th,width,z,mats){const a=P(u1,v1),b=P(u2,v2),L=Math.hypot(b[0]-a[0],b[1]-a[1]);
+    return add(new THREE.BoxGeometry(L,th,width),mats,x0+(a[0]+b[0])/2,(a[1]+b[1])/2,z,Math.atan2(b[1]-a[1],b[0]-a[0]));}
+
+  // end panels (CAD side elevation): front wing, leg, foot; top runs flat to the back
   const END=[[0,76],[96,76],[96,66],[72,56.7],[77,4.6],[83.9,3],[84.3,0],[14.3,0],[13.9,4],[46.6,6.5],[42.5,48.8],[34.4,53.2],[5.5,55.7],[0,73]];
-  slab(END,zL,T,wal); slab(END,zR-T,T,wal);
-  // desktop: full-width front 46 cm, rear wings either side of the sloped rack bay
+  slab(END,zL,T); slab(END,zR-T,T);
   const iL=zL+T, iR=zR-T, rL=cz-RACK/2, rR=cz+RACK/2;
-  const top=(u0,u1,za,zb)=>{const m=box((u1-u0)/100,T,zb-za,x0+(u0+u1)/200,0.76-T/2,(za+zb)/2,COL.walnutTop,{rough:.5});
-    edge((u1-u0)/100,T,zb-za,x0+(u0+u1)/200,0.76-T/2,(za+zb)/2,COL.birch);};
-  top(0,46.6,zL,zR); top(46.6,96,iL,rL); top(46.6,96,rR,iR);
-  // rack bay cheeks (CAD rear outline) + sloped rack rail plate
+  // desktop: front 46 cm full width, light birch chamfer on the edge nearest you, centre seam + cable slot
+  ply(0.426,T,iR-iL,X(4+21.3),0.76-T/2,cz);
+  slab([[0,73],[4,76],[4,73]],iL,iR-iL,bir);                      // 45-ish° chamfer shows the ply layers
+  add(new THREE.BoxGeometry(0.466,0.002,0.004),seamM,X(23.3),0.7612,cz-0.03);
+  add(new THREE.BoxGeometry(0.008,0.002,iR-iL),seamM,X(46.8),0.7612,cz);
+  // rear desktop either side of the rack
+  ply(0.49,T,rL-cT-iL,X(47+24.5),0.76-T/2,(iL+rL-cT)/2);
+  ply(0.49,T,iR-rR-cT,X(47+24.5),0.76-T/2,(iR+rR+cT)/2);
+  // open sloped rack: walnut cheeks with birch edges, black perforated rails, birch top crossbar, perforated back board
   const CHEEK=[[46.6,76],[83.7,86],[102,67.5],[92.4,44.7],[57.7,35.3],[45.6,74]];
-  slab(CHEEK,rL-cT,cT,wal); slab(CHEEK,rR,cT,wal);
-  const a=P(68.6,82.3), b=P(83.9,66.5), L=Math.hypot(b[0]-a[0],b[1]-a[1]);
-  const rail=box(L,0.006,RACK,x0+(a[0]+b[0])/2,(a[1]+b[1])/2,cz,COL.rack,{rough:.5,metal:.3});
-  rail.rotation.z=Math.atan2(b[1]-a[1],b[0]-a[0]);
+  slab(CHEEK,rL-cT,cT); slab(CHEEK,rR,cT);
+  [rL+0.012,rR-0.012].forEach(z=>seg(47,76.3,83.2,85.6,0.006,0.024,z,blk));     // rack rails
+  for(let k=0;k<14;k++){const t=(k+.5)/14;[rL+0.012,rR-0.012].forEach(z=>add(new THREE.BoxGeometry(0.006,0.008,0.012),seamM,X(47+36.2*t),0.766+0.093*t,z));}
+  seg(80,88,86,88,0.04,RACK,cz,[bir,bir,bir,bir,bir,bir]);                      // birch top crossbar at the back
+  const back=seg(83.7,86,101,68,0.012,RACK,cz,wal);                            // back board with round holes
+  for(let i=0;i<3;i++)for(let j=0;j<5;j++){const t=(i+.6)/3.4, uu=83.7+17.3*t, vv=86-18*t;
+    const h=add(new THREE.CylinderGeometry(0.022,0.022,0.014,18),seamM,X(uu)-0.004,vv/100+0.004,cz-0.18+j*0.09);h.rotation.z=Math.atan2(-18,17.3)+Math.PI/2;}
+  // rack gear on the slope: cream 1U preamp (yellow/red knobs) + black 1U power conditioner
+  const g1=seg(47.5,76.9,51.8,78.1,0.012,0.483,cz,new THREE.MeshStandardMaterial({color:0xe4dfd1,roughness:.5}));
+  const g2=seg(52.0,78.2,56.3,79.4,0.012,0.483,cz,new THREE.MeshStandardMaterial({color:0x1b1c1f,roughness:.5,metalness:.3}));
+  [[0xe8b51e,-0.02],[0xd62f24,0.10],[0x9aa0a8,-0.14]].forEach(([c,dz])=>add(new THREE.CylinderGeometry(0.011,0.011,0.012,16),
+    new THREE.MeshStandardMaterial({color:c,roughness:.4}),X(49.6)-0.002,0.783,cz+dz).rotation.z=-0.27);
+  add(new THREE.BoxGeometry(0.004,0.012,0.05),new THREE.MeshStandardMaterial({color:0xe0213a,emissive:0x8a0f1e}),X(54.2)-0.003,0.794,cz-0.06).rotation.z=-0.27;
   // slanted modesty board under the desktop (CAD 45.6,74 -> 57.7,28.5), full inner width
-  const c=P(45.6,74), f=P(57.7,28.5), Lb=Math.hypot(f[0]-c[0],f[1]-c[1]);
-  const mb=box(Lb,0.018,iR-iL,x0+(c[0]+f[0])/2,(c[1]+f[1])/2,cz,COL.walnut,{rough:.62});
-  mb.rotation.z=Math.atan2(f[1]-c[1],f[0]-c[0]);
-  // pull-out keyboard tray just under the front of the desktop
-  box(0.40,0.02,iR-iL-0.01,x0+0.24,0.63,cz,COL.walnut,{rough:.62});
-  box(0.02,0.04,iR-iL-0.01,x0+0.04,0.64,cz,COL.birch,{rough:.7});
+  seg(45.6,72,57.7,28.5,0.018,iR-iL,cz,wal);
+  // keyboard drawer: dark walnut box, walnut front with a birch top edge
+  ply(0.40,0.012,iR-iL-0.02,X(24),0.615,cz,wal);
+  ply(0.018,0.06,iR-iL-0.02,X(4),0.63,cz,wal);
+  [iL+0.012,iR-0.012].forEach(z=>ply(0.40,0.045,0.012,X(24),0.64,z,wal));
+  add(new THREE.BoxGeometry(0.018,0.004,iR-iL-0.02),bir,X(4),0.662,cz);
 }
 // small gradient env map so the chrome legs read as polished metal (not flat black)
 const CHAIR_ENV=(function(){const cv=document.createElement('canvas');cv.width=16;cv.height=64;const g=cv.getContext('2d');
@@ -505,9 +526,54 @@ function series7Chair(cx,cz,faceAngle){
   }
   g.position.set(cx,0,cz);g.rotation.y=faceAngle;root.add(g);
 }
+function aeronChair(cx,cz,faceAngle){ // Herman Miller Aeron (size B) with arms; local +z = the way you face
+  const g=new THREE.Group();
+  const gra=new THREE.MeshStandardMaterial({color:0x2a2b2e,roughness:.45,metalness:.25});
+  const alu=new THREE.MeshStandardMaterial({color:0x5c5f64,roughness:.3,metalness:.8,envMap:CHAIR_ENV});
+  const mesh=new THREE.MeshStandardMaterial({color:0x34373c,roughness:.9,transparent:true,opacity:.82,side:THREE.DoubleSide});
+  const M=(geo,mat,x,y,z)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);g.add(m);return m;};
+  // 5-star base on casters + gas lift
+  for(let i=0;i<5;i++){const a=i*2*Math.PI/5+Math.PI/2, ex=Math.cos(a)*0.32, ez=Math.sin(a)*0.32;
+    g.add(tubeBetween(new THREE.Vector3(0,0.11,0),new THREE.Vector3(ex,0.075,ez),0.02,gra));
+    M(new THREE.CylinderGeometry(0.028,0.028,0.035,14),gra,ex,0.035,ez).rotation.x=Math.PI/2;}
+  M(new THREE.CylinderGeometry(0.035,0.045,0.08,16),gra,0,0.12,0);
+  M(new THREE.CylinderGeometry(0.022,0.022,0.25,14),alu,0,0.28,0);
+  M(new THREE.BoxGeometry(0.22,0.06,0.26),gra,0,0.40,-0.02);                     // tilt mechanism
+  // seat: graphite frame ring + Pellicle mesh, waterfall front edge
+  const ring=(w,dBack,dFront,yy,th,rot)=>{const o=new THREE.Shape(),h=new THREE.Path();
+    const rr=(sh,hw,zb,zf,r)=>{sh.moveTo(-hw+r,zb);sh.lineTo(hw-r,zb);sh.quadraticCurveTo(hw,zb,hw,zb+r);sh.lineTo(hw*0.96,zf-r);
+      sh.quadraticCurveTo(hw*0.96,zf,hw*0.96-r,zf);sh.lineTo(-hw*0.96+r,zf);sh.quadraticCurveTo(-hw*0.96,zf,-hw*0.96,zf-r);sh.lineTo(-hw,zb+r);sh.quadraticCurveTo(-hw,zb,-hw+r,zb);};
+    rr(o,w/2,dBack,dFront,0.06); rr(h,w/2-0.03,dBack+0.03,dFront-0.03,0.04); o.holes.push(h);
+    const f=new THREE.Mesh(new THREE.ExtrudeGeometry(o,{depth:th,bevelEnabled:false}),gra);
+    const s=new THREE.Shape(); rr(s,w/2-0.02,dBack+0.02,dFront-0.02,0.045);
+    const m=new THREE.Mesh(new THREE.ShapeGeometry(s),mesh); m.position.z=th/2;
+    const grp=new THREE.Group(); grp.add(f); grp.add(m); grp.rotation.x=rot; grp.position.y=yy; g.add(grp); return grp;};
+  ring(0.50,-0.24,0.21,0.455,0.025,Math.PI/2);                                    // seat, ~46 cm high
+  M(new THREE.BoxGeometry(0.44,0.025,0.05),gra,0,0.445,0.225).rotation.x=0.5;     // waterfall edge
+  // back: tall tapered frame with mesh, reclined ~12°, on the spine
+  const back=new THREE.Group(); g.add(back);
+  { const o=new THREE.Shape(),h=new THREE.Path();
+    const tz=(sh,wb,wt,hh,r)=>{sh.moveTo(-wb/2,0);sh.lineTo(wb/2,0);sh.quadraticCurveTo(wt/2+0.03,hh*0.45,wt/2,hh-r);sh.quadraticCurveTo(wt/2,hh,wt/2-r,hh);
+      sh.lineTo(-wt/2+r,hh);sh.quadraticCurveTo(-wt/2,hh,-wt/2,hh-r);sh.quadraticCurveTo(-wt/2-0.03,hh*0.45,-wb/2,0);};
+    tz(o,0.34,0.46,0.58,0.06); tz(h,0.28,0.40,0.55,0.045); h.curves.forEach(c=>{});
+    const hp=new THREE.Path(); hp.moveTo(-0.14,0.03); hp.lineTo(0.14,0.03); hp.quadraticCurveTo(0.23,0.26,0.20,0.50); hp.quadraticCurveTo(0.20,0.545,0.16,0.545);
+    hp.lineTo(-0.16,0.545); hp.quadraticCurveTo(-0.20,0.545,-0.20,0.50); hp.quadraticCurveTo(-0.23,0.26,-0.14,0.03); o.holes.push(hp);
+    back.add(new THREE.Mesh(new THREE.ExtrudeGeometry(o,{depth:0.025,bevelEnabled:false}),gra));
+    const ms=new THREE.Shape(); tz(ms,0.30,0.42,0.56,0.05); const mm=new THREE.Mesh(new THREE.ShapeGeometry(ms),mesh); mm.position.z=0.012; back.add(mm);
+    M(new THREE.BoxGeometry(0.30,0.05,0.03),gra,0,0.60,-0.27);                    // PostureFit lumbar pad
+  }
+  back.position.set(0,0.50,-0.27); back.rotation.x=-0.2;
+  g.add(tubeBetween(new THREE.Vector3(0,0.40,-0.12),new THREE.Vector3(0,0.47,-0.29),0.03,gra));   // spine
+  // fixed/height-adjustable arms (loop arms off the back frame)
+  [-1,1].forEach(sd=>{const x=sd*0.27;
+    g.add(tubeBetween(new THREE.Vector3(sd*0.16,0.42,-0.18),new THREE.Vector3(x,0.47,-0.12),0.018,gra));
+    g.add(tubeBetween(new THREE.Vector3(x,0.47,-0.12),new THREE.Vector3(x,0.645,-0.06),0.02,gra));
+    M(new THREE.BoxGeometry(0.075,0.03,0.25),gra,x,0.66,0.02);});
+  g.position.set(cx,0,cz);g.rotation.y=faceAngle;root.add(g);
+}
 function listener(head,face,lab='seat'){
   const a=Math.atan2(face.x,face.z);             // face the monitors
-  series7Chair(head.x-face.x*0.05,head.z-face.z*0.05,a);
+  aeronChair(head.x-face.x*0.05,head.z-face.z*0.05,a);
   label(lab,head.x,1.06,head.z,0.42,'#c0683b');
 }
 function bed(x0,z0,w,d){
@@ -686,7 +752,7 @@ function dRoom(){
 D.trapsMix4=[0,1,3,4].map(i=>D.trapsMix[i]); D.trapsRec4=D.trapsRec.slice(0,4);
 function mixBuild(traps){ dRoom(); standPanel(1.95,0.21,'x'); listener(D.head,{x:1,z:0},'seat 154 cm'); firingTriangle(D.m1,D.m2,D.head);
   traps.forEach(([x,z,rx,rz])=>studioTrap(x,z,rx,rz)); }
-function recBuild(traps){ dRoom(); series7Chair(2.28,RW/2,Math.PI/2);    // chair pushed under the desk
+function recBuild(traps){ dRoom(); aeronChair(2.62,0.40,0);              // Aeron arms don't clear the keyboard drawer: park it south of the desk
   if(!traps.length){ reflectionFilter(D.mic.x,D.mic.z,1,0); standPanel(1.90,D.mic.z,'z'); }   // GIK: panel behind the mic
   else standPanel(1.95,0.21,'x');                                          // parked by the south wall
   traps.forEach(([x,z])=>studioTrap(x,z,D.mic.x-x,D.mic.z-z));          // reflectors face the mic = live; turn outward = dry
@@ -730,7 +796,7 @@ rec0:`<span class="tag">REC · no StudioTraps</span>
 <h2>Recording — mid-room</h2>
 <p>The old SW-corner spot is now cabinet + column, so the vocal spot moves mid-room.</p>
 <h3>Setup</h3>
-<div class="fix">Push the chair under the desk. Mic <b>145 cm off the west wall</b>, <b>20 cm north</b> of the centre line (off the width-mode peak/null); singer ~<b>37 cm</b> from the mic, facing the desk.</div>
+<div class="fix">Park the Aeron in the gap south of the desk (its arms don't clear the keyboard drawer). Mic <b>145 cm off the west wall</b>, <b>20 cm north</b> of the centre line (off the width-mode peak/null); singer ~<b>37 cm</b> from the mic, facing the desk.</div>
 <div class="fix">Two ceiling panels right above you (GIK): they kill the strongest early reflection, mouth → ceiling (~120 cm up) → mic.</div>
 <div class="fix">Back to the sofa (~20 cm behind you) + west-wall panels: absorption behind the singer.</div>
 <div class="fix">Reflection filter behind the mic; its dead side faces the desk and monitors.</div>
