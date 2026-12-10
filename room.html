@@ -408,21 +408,41 @@ function monitor(x,z,head,flip=1){
   base.position.y=0.02;g.add(base);
   g.position.set(x,0,z);g.rotation.y=ang;root.add(g);
 }
+// birch-ply edge texture (photo-matched): cream layers, thin brown glue lines, walnut veneer faces
+function plyTex(o){ // o: {vert:bool, top:bool, bot:bool, rep:[x,y], off:[x,y]}
+  const N=256, cv=document.createElement('canvas'); cv.width=cv.height=N; const g=cv.getContext('2d');
+  let seed=7; const rnd=()=>((seed=(seed*16807)%2147483647)/2147483647);
+  const L=11, ven=0.07*N, a0=o.top?ven:0, a1=N-(o.bot?ven:0), lh=(a1-a0)/L;
+  g.save(); if(o.vert){g.translate(N,0);g.rotate(Math.PI/2);}       // draw horizontal, rotate for vertical stripes
+  for(let i=0;i<L;i++){const y=a0+i*lh; g.fillStyle=i%2?'#c2a982':'#cdb68e'; g.fillRect(0,y,N,lh);
+    for(let k=0;k<26;k++){g.strokeStyle=`rgba(120,80,50,${0.10+rnd()*0.18})`;g.lineWidth=0.6;const yy=y+rnd()*lh,x=rnd()*N;
+      g.beginPath();g.moveTo(x,yy);g.lineTo(x+20+rnd()*60,yy+(rnd()-.5)*1.2);g.stroke();}
+    g.fillStyle='rgba(92,52,30,.95)'; g.fillRect(0,y,N,Math.max(2,N/L*0.12));
+    for(let k=0;k<10;k++){g.fillRect(rnd()*N,y,0.8,2+rnd()*3);}}                              // ragged glue-line ticks
+  g.fillStyle='rgba(92,52,30,.95)'; g.fillRect(0,a1-2,N,2);
+  const vb=(y0,h)=>{g.fillStyle='#5b3b29';g.fillRect(0,y0,N,h);for(let k=0;k<40;k++){g.fillStyle=`rgba(150,105,72,${rnd()*.35})`;g.fillRect(rnd()*N,y0+rnd()*h,1+rnd()*2,1);}};
+  if(o.top)vb(0,ven); if(o.bot)vb(a1,ven);
+  g.restore();
+  const t=new THREE.CanvasTexture(cv); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.anisotropy=8;
+  t.repeat.set(...(o.rep||[1,1])); if(o.off)t.offset.set(...o.off); return t;
+}
+const PLY={}; function plyMat(key,o){return PLY[key]||(PLY[key]=new THREE.MeshStandardMaterial({map:plyTex(o),color:0xcfc2ad,roughness:.75,side:THREE.DoubleSide}));}
+function plyEdgeFor(t){const r=1/t; return plyMat('h'+t,{top:true,bot:true,rep:[2,r],off:[0,Math.ceil(r)-r]});} // extrusion side walls, v=1-z
 function desk(cx,cz,w,d){ // custom walnut/birch-ply desk (user's CAD: 137 W x 102 D x 76 H); w = depth along x, d = width along z; user sits on the -x side
   const x0=cx-w/2, zL=cz-d/2, zR=cz+d/2, T=0.03, RACK=0.52, cT=0.02;
   const P=(u,v)=>[u/100,v/100], X=u=>x0+u/100;
   const wal=new THREE.MeshStandardMaterial({color:COL.walnut,roughness:.6,side:THREE.DoubleSide});
   const topM=new THREE.MeshStandardMaterial({color:COL.walnutTop,roughness:.45,side:THREE.DoubleSide});
-  const bir=new THREE.MeshStandardMaterial({color:COL.birch,roughness:.7,side:THREE.DoubleSide});
+  const bir=plyMat('box',{top:true,rep:[1,1]}), birV=plyMat('v',{vert:true,top:true,bot:true,rep:[1,1]});
   const blk=new THREE.MeshStandardMaterial({color:COL.rack,roughness:.45,metalness:.4});
   const seamM=new THREE.MeshStandardMaterial({color:0x1a110c,roughness:1});
   function add(geo,mat,x,y,z,rz){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);if(rz)m.rotation.z=rz;root.add(m);return m;}
   // plywood box: walnut faces top/bottom (+y/-y), birch on every cut edge
   const ply=(w_,h_,d_,x,y,z,face=topM)=>add(new THREE.BoxGeometry(w_,h_,d_),[bir,bir,face,face,bir,bir],x,y,z);
   // profile (u,v cm) extruded along +z: walnut faces, birch edges (ExtrudeGeometry groups: 0 caps, 1 sides)
-  function slab(pts,z,t,face=wal){
+  function slab(pts,z,t,face=wal,side){
     const sh=new THREE.Shape(); pts.forEach(([u,v],i)=>{const [a,b]=P(u,v); i?sh.lineTo(a,b):sh.moveTo(a,b);});
-    add(new THREE.ExtrudeGeometry(sh,{depth:t,bevelEnabled:false}),[face,bir],x0,0,z);
+    add(new THREE.ExtrudeGeometry(sh,{depth:t,bevelEnabled:false}),[face,side||plyEdgeFor(t)],x0,0,z);
   }
   // segment helper: thin board lying on the line (u1,v1)->(u2,v2)
   function seg(u1,v1,u2,v2,th,width,z,mats){const a=P(u1,v1),b=P(u2,v2),L=Math.hypot(b[0]-a[0],b[1]-a[1]);
@@ -434,7 +454,7 @@ function desk(cx,cz,w,d){ // custom walnut/birch-ply desk (user's CAD: 137 W x 1
   const iL=zL+T, iR=zR-T, rL=cz-RACK/2, rR=cz+RACK/2;
   // desktop: front 46 cm full width, light birch chamfer on the edge nearest you, centre seam + cable slot
   ply(0.426,T,iR-iL,X(4+21.3),0.76-T/2,cz);
-  slab([[0,73],[4,76],[4,73]],iL,iR-iL,bir);                      // 45-ish° chamfer shows the ply layers
+  slab([[0,73],[4,76],[4,73]],iL,iR-iL,wal,plyMat('ch',{vert:true,top:false,bot:true,rep:[25,3]}));                      // 45-ish° chamfer shows the ply layers
   add(new THREE.BoxGeometry(0.466,0.002,0.004),seamM,X(23.3),0.7612,cz-0.03);
   add(new THREE.BoxGeometry(0.008,0.002,iR-iL),seamM,X(46.8),0.7612,cz);
   // rear desktop either side of the rack
@@ -445,10 +465,10 @@ function desk(cx,cz,w,d){ // custom walnut/birch-ply desk (user's CAD: 137 W x 1
   slab(CHEEK,rL-cT,cT); slab(CHEEK,rR,cT);
   [rL+0.012,rR-0.012].forEach(z=>seg(47,76.3,83.2,85.6,0.006,0.024,z,blk));     // rack rails
   for(let k=0;k<14;k++){const t=(k+.5)/14;[rL+0.012,rR-0.012].forEach(z=>add(new THREE.BoxGeometry(0.006,0.008,0.012),seamM,X(47+36.2*t),0.766+0.093*t,z));}
-  seg(80,88,86,88,0.04,RACK,cz,[bir,bir,bir,bir,bir,bir]);                      // birch top crossbar at the back
+  seg(79.7,83.92,83.7,85.0,0.02,RACK,cz,[bir,bir,birV,birV,bir,bir]);           // birch top crossbar, flush between the cheek tops
   const back=seg(83.7,86,101,68,0.012,RACK,cz,wal);                            // back board with round holes
   for(let i=0;i<3;i++)for(let j=0;j<5;j++){const t=(i+.6)/3.4, uu=83.7+17.3*t, vv=86-18*t;
-    const h=add(new THREE.CylinderGeometry(0.022,0.022,0.014,18),seamM,X(uu)-0.004,vv/100+0.004,cz-0.18+j*0.09);h.rotation.z=Math.atan2(-18,17.3)+Math.PI/2;}
+    const h=add(new THREE.CylinderGeometry(0.022,0.022,0.014,18),seamM,X(uu)-0.004,vv/100+0.004,cz-0.18+j*0.09);h.rotation.z=Math.atan2(-18,17.3);}
   // rack gear on the slope: cream 1U preamp (yellow/red knobs) + black 1U power conditioner
   const g1=seg(47.5,76.9,51.8,78.1,0.012,0.483,cz,new THREE.MeshStandardMaterial({color:0xe4dfd1,roughness:.5}));
   const g2=seg(52.0,78.2,56.3,79.4,0.012,0.483,cz,new THREE.MeshStandardMaterial({color:0x1b1c1f,roughness:.5,metalness:.3}));
@@ -459,9 +479,8 @@ function desk(cx,cz,w,d){ // custom walnut/birch-ply desk (user's CAD: 137 W x 1
   seg(45.6,72,57.7,28.5,0.018,iR-iL,cz,wal);
   // keyboard drawer: dark walnut box, walnut front with a birch top edge
   ply(0.40,0.012,iR-iL-0.02,X(24),0.615,cz,wal);
-  ply(0.018,0.06,iR-iL-0.02,X(4),0.63,cz,wal);
+  add(new THREE.BoxGeometry(0.018,0.06,iR-iL-0.02),[wal,wal,birV,birV,bir,bir],X(4),0.63,cz);
   [iL+0.012,iR-0.012].forEach(z=>ply(0.40,0.045,0.012,X(24),0.64,z,wal));
-  add(new THREE.BoxGeometry(0.018,0.004,iR-iL-0.02),bir,X(4),0.662,cz);
 }
 // small gradient env map so the chrome legs read as polished metal (not flat black)
 const CHAIR_ENV=(function(){const cv=document.createElement('canvas');cv.width=16;cv.height=64;const g=cv.getContext('2d');
