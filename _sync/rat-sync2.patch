@@ -1,0 +1,303 @@
+diff -ruN a/src/assemble_room.py b/src/assemble_room.py
+--- a/src/assemble_room.py	2026-12-18 02:59:31.863080101 +0000
++++ b/src/assemble_room.py	2026-12-18 02:59:31.866062626 +0000
+@@ -87,7 +87,9 @@
+ .viewer{display:flex;gap:1rem;align-items:flex-start}
+ .viewer-notes{order:-1;flex:0 0 320px;display:flex;flex-direction:column;gap:10px;max-height:clamp(460px,72vh,840px);overflow:auto}
+ #stage{flex:1 1 auto;min-width:0;position:relative;height:clamp(460px,72vh,840px);border:1px solid var(--border-light);border-radius:var(--radius-lg);overflow:hidden;background:#fbfaf6}
+-#c{position:absolute;inset:0;width:100%;height:100%;display:block}
++#c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
++#stage.full{position:fixed;inset:0;z-index:1000;height:100%!important;width:100%!important;border-radius:0;border:0}
++body.stage-full{overflow:hidden}
+ #side{background:rgba(255,255,255,.96);border:1px solid var(--border-light);border-radius:10px;padding:13px 14px}
+ #side h2{font-family:var(--font-display);font-size:14px;margin:0 0 2px;font-weight:800}
+ #side .tag{font-family:var(--font-mono);font-size:10px;color:var(--signal);font-weight:700;letter-spacing:.4px}
+@@ -102,7 +104,8 @@
+ #legend .sw{width:13px;height:13px;border-radius:3px;display:inline-block;border:1px solid rgba(0,0,0,.15)}
+ #hint{position:absolute;bottom:12px;right:12px;background:rgba(20,20,22,.78);color:#fff;border-radius:8px;padding:7px 11px;font-family:var(--font-mono);font-size:10.5px;z-index:4;line-height:1.6}
+ @media(max-width:860px){.viewer{flex-direction:column}.viewer-notes{order:0;flex:auto;width:100%;max-height:none}#stage{width:100%;height:clamp(380px,58vh,560px)}}
+-@media(max-width:720px){#legend{font-size:9.5px}#hint{display:none}}
++@media(max-width:720px){#legend{font-size:9.5px}#hint{font-size:9.5px;bottom:8px;right:8px;padding:5px 8px}
++  .tools{flex-direction:row;flex-wrap:wrap;justify-content:flex-end;left:8px;right:8px;top:8px;gap:4px}.tools .toolbtn{font-size:.58rem;padding:4px 7px;letter-spacing:.03em}}
+ /* ---- plans + prose ---- */
+ .plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:1rem}
+ .plans figure{margin:0;background:var(--bg-card);border:1px solid var(--border-light);border-radius:var(--radius-lg);overflow:hidden}
+@@ -167,7 +170,9 @@
+         <div class="tools">
+           <button class="toolbtn" id="ceilBtn">Ceiling: off</button>
+           <button class="toolbtn" id="topBtn">Top view</button>
++          <button class="toolbtn" id="povBtn">Seat view</button>
+           <button class="toolbtn" id="resetBtn">Reset view</button>
++          <button class="toolbtn" id="fullBtn">Full screen</button>
+         </div>
+         <div id="hint">drag = orbit · wheel = zoom · right-drag = pan</div>
+       </div>
+@@ -202,8 +207,8 @@
+ 
+   <section class="section prose" id="acoustics">
+     <div class="section-head"><span class="section-num">04</span><h2 class="section-title">Acoustics &amp; Tracking</h2><span class="section-cjk">聲 學 ／ 收 音</span></div>
+-    <p><b>Mix.</b> Unequal wall / side / floor distances (34 / 75 / ~110&nbsp;cm), as GIK advises. 70&nbsp;Hz Range Limiters across the front corners: 120 + 120&nbsp;cm NE, 120 + 90&nbsp;cm SE (beam 211–240&nbsp;cm); 4 ceiling panels over the seat. GIK Soffit on the cabinet in the SW corner: the 42&nbsp;cm nook is too narrow for a 45° panel (my pick).</p>
+-    <p><b>Rec.</b> Seated. Mic 20&nbsp;cm off the centre line (GIK: avoid bass peaks and nulls); 2 ceiling panels above (GIK). The mic faces the west wall, so 2 Full Range 70&nbsp;Hz panels hang there behind the singer, 90–210&nbsp;cm; the stand panel sits 55&nbsp;cm north (my adaptation).</p>
++    <p><b>Mix.</b> Unequal wall / side / floor distances (34 / 75 / ~110&nbsp;cm), as GIK advises. 70&nbsp;Hz Range Limiters across the front corners: 120 + 120&nbsp;cm NE, 120 + 90&nbsp;cm SE (beam 211–240&nbsp;cm); 4 ceiling panels over the seat. SW corner above the cabinet left empty: only 25&nbsp;cm clear.</p>
++    <p><b>Rec.</b> Seated. Mic 20&nbsp;cm off the centre line (GIK: avoid bass peaks and nulls); 2 ceiling panels above (GIK). The mic faces the west wall, so 2 Full Range panels hang there behind the singer, 90–210&nbsp;cm (the stand’s 244 + 1 FlexRange 70); no stand needed. Spot sits 25&nbsp;cm further east so the chair clears the bed.</p>
+     <p><b>StudioTraps.</b> REC with 6 = ASC QSF Mini: mic in the middle, singer at the open end. Mix spots and 4-trap sets are my adaptation; ASC names none.</p>
+   </section>
+ 
+diff -ruN a/src/studio_2d_plans.py b/src/studio_2d_plans.py
+--- a/src/studio_2d_plans.py	2026-12-18 02:59:31.863241350 +0000
++++ b/src/studio_2d_plans.py	2026-12-18 02:59:31.866092703 +0000
+@@ -214,7 +214,7 @@
+ # Ceiling: the 6 Full Range 90 Hz panels already owned (120 along x × 60 along y). 4 over the mix seat's ceiling
+ # bounce (speaker→ceiling→ear, x≈2.65), 2 over the vocal spot (mouth→ceiling→mic, x≈1.27).
+ D_CLOUDS_MIX=[(2.65,y) for y in (0.55,1.15,1.75,2.35)]
+-D_CLOUDS_REC=[(1.27,1.35),(1.27,1.95)]
++D_CLOUDS_REC=[(1.45,1.35),(1.45,1.95)]
+ def d_room(ax,head_lab="seat 154 cm",show_seat=True):
+     shell(ax)
+     bed(ax,0.02,1.075,0.83,1.805)
+@@ -223,11 +223,11 @@
+     if show_seat: seat(ax,D_HEAD,True,head_lab,below=True)
+     else: ax.add_patch(Circle((D_SINGER[0]-0.14,D_SINGER[1]),0.30,facecolor=C["chair"],edgecolor="#5b606c",lw=1,alpha=.55,zorder=5.5))  # user records seated: Aeron at the vocal spot
+     corner_panel(ax,RL,0); corner_panel(ax,RL,RW)
+-    soffit(ax); corner_trap(ax,0,RW,"above\nsofa")      # rear: GIK Soffit on the cabinet; trap hung high above the sofa
++    corner_trap(ax,0,RW,"above\nsofa")      # rear: trap hung high above the sofa; SW corner above the cabinet left empty (only 25 cm clear)
+     wall_panel(ax,3.45,D_M1[1],'x'); wall_panel(ax,3.45,D_M2[1],'x')     # front (east) behind monitors
+     wall_panel(ax,2.72,RW-0.05,'y');   wall_panel(ax,2.72,0.05,'y')      # 1st reflection N/S
+     wall_panel(ax,1.95,RW-0.05,'y');   wall_panel(ax,1.95,0.05,'y')      # 2nd reflection N/S
+-    wall_panel(ax,0.095,1.35,'x',0.17); wall_panel(ax,0.095,1.95,'x',0.17)   # west wall above the sofa: 2 × FlexRange 70 Full Range behind the singer
++    wall_panel(ax,0.08,1.35,'x',0.14); wall_panel(ax,0.095,1.95,'x',0.17)   # west wall above the sofa, behind the singer: owned 244 (off its stand) + 1 FlexRange 70 Full Range
+     for c in D_CLOUDS_MIX+D_CLOUDS_REC: cloud(ax,*c)
+     coat_stand(ax,2.25,2.70,True)
+ 
+@@ -247,8 +247,8 @@
+ # REC = QSF-Mini horseshoe (6 traps, ~90 cm), mic at the centre, opening to the west (singer's side)
+ # Vocal spot sits 20 cm NORTH of the room's width centre-line (GIK: avoid the modal peak/null on the centre line);
+ # the two west-wall panels behind the singer span 105–225 cm from the south wall, centred on the singer.
+-D_MIC=(1.45,RW/2+0.20); D_SINGER=(1.08,RW/2+0.20)
+-D_TRAPS_REC=[(x,y+0.20) for x,y in [(1.86,1.63),(1.86,1.27),(1.59,1.88),(1.59,1.02),(1.22,1.84),(1.22,1.06)]]
++D_MIC=(1.70,RW/2+0.20); D_SINGER=(1.33,RW/2+0.20)   # 25 cm east of the old spot so the seated Aeron clears the sofa bed
++D_TRAPS_REC=[(x+0.25,y+0.20) for x,y in [(1.86,1.63),(1.86,1.27),(1.59,1.88),(1.59,1.02),(1.22,1.84),(1.22,1.06)]]
+ 
+ 
+ # Free-standing GIK Full Range 90 Hz panel on a FlexRange Panel Stand (60 W × 120 H × 14 D, raised ~30 cm):
+@@ -262,7 +262,7 @@
+ 
+ def layout_V1(ax):
+     """D — MIX, no StudioTraps: recommended GIK/ASC positions."""
+-    d_room(ax); stand_panel(ax,*D_STAND_PARK); axis_line(ax)
++    d_room(ax); axis_line(ax)
+ 
+ # 4-trap subsets. ASC names no 4-trap setup, so these keep the highest-priority traps of the 6-trap ones:
+ # MIX: both side-wall intersection traps + the middle two of the rear row (straight behind the head);
+@@ -272,7 +272,7 @@
+ 
+ def layout_V1T(ax,traps=None):
+     """D — MIX + 6 (or 4) StudioTraps."""
+-    d_room(ax); stand_panel(ax,*D_STAND_PARK)
++    d_room(ax)
+     for x,y,rx,ry in (traps or D_TRAPS_MIX): studio_trap(ax,x,y,rx,ry)
+     axis_line(ax)
+ 
+@@ -281,13 +281,13 @@
+ def layout_R(ax):
+     """D — REC, no StudioTraps: Aeron parked south of the desk, sing facing the desk with the back to the sofa; reflection filter behind the mic."""
+     d_room(ax,show_seat=False)
+-    refl_filter(ax,D_MIC[0],D_MIC[1],1,0); stand_panel(ax,*D_STAND_REC)      # stand panel north of the vocal spot
++    refl_filter(ax,D_MIC[0],D_MIC[1],1,0)      # no stand panel needed (north-wall bounce already ~22 dB down)
+     mic(ax,D_MIC[0],D_MIC[1],1,0)
+     singer(ax,D_SINGER[0],D_SINGER[1],1,0)
+ 
+ def layout_RT(ax,traps=None):
+     """D — REC + 6 StudioTraps as a QSF-Mini horseshoe mid-room (or 4 = its closed end)."""
+-    d_room(ax,show_seat=False); stand_panel(ax,*D_STAND_PARK)
++    d_room(ax,show_seat=False)
+     for x,y in (traps or D_TRAPS_REC): studio_trap(ax,x,y,D_MIC[0]-x,D_MIC[1]-y)   # reflectors face the mic (live); flip outward for a drier take
+     mic(ax,D_MIC[0],D_MIC[1],1,0)
+     singer(ax,D_SINGER[0],D_SINGER[1],1,0)
+@@ -316,7 +316,7 @@
+        ("V1T","MIX + 6 StudioTraps",layout_V1T,
+         "2 side traps + 4 in a row 86 cm behind the ear. Grey arc = reflector."),
+        ("R","REC — no StudioTraps",layout_R,
+-        "Seated, 37 cm from the mic; 2 GIK 70 Hz behind you, stand panel to the north."),
++        "Seated, 37 cm from the mic; 2 panels on the west wall behind you; no stand."),
+        ("RT4","REC + 4 StudioTraps",layout_RT4,
+         "Closed half of the QSF ring (my subset)."),
+        ("RT","REC + 6 StudioTraps (ASC QSF Mini)",layout_RT,
+diff -ruN a/studio-room-3d.html b/studio-room-3d.html
+--- a/studio-room-3d.html	2026-12-18 02:59:31.863656206 +0000
++++ b/studio-room-3d.html	2026-12-18 02:59:31.866130165 +0000
+@@ -70,7 +70,9 @@
+ .viewer{display:flex;gap:1rem;align-items:flex-start}
+ .viewer-notes{order:-1;flex:0 0 320px;display:flex;flex-direction:column;gap:10px;max-height:clamp(460px,72vh,840px);overflow:auto}
+ #stage{flex:1 1 auto;min-width:0;position:relative;height:clamp(460px,72vh,840px);border:1px solid var(--border-light);border-radius:var(--radius-lg);overflow:hidden;background:#fbfaf6}
+-#c{position:absolute;inset:0;width:100%;height:100%;display:block}
++#c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
++#stage.full{position:fixed;inset:0;z-index:1000;height:100%!important;width:100%!important;border-radius:0;border:0}
++body.stage-full{overflow:hidden}
+ #side{background:rgba(255,255,255,.96);border:1px solid var(--border-light);border-radius:10px;padding:13px 14px}
+ #side h2{font-family:var(--font-display);font-size:14px;margin:0 0 2px;font-weight:800}
+ #side .tag{font-family:var(--font-mono);font-size:10px;color:var(--signal);font-weight:700;letter-spacing:.4px}
+@@ -85,7 +87,8 @@
+ #legend .sw{width:13px;height:13px;border-radius:3px;display:inline-block;border:1px solid rgba(0,0,0,.15)}
+ #hint{position:absolute;bottom:12px;right:12px;background:rgba(20,20,22,.78);color:#fff;border-radius:8px;padding:7px 11px;font-family:var(--font-mono);font-size:10.5px;z-index:4;line-height:1.6}
+ @media(max-width:860px){.viewer{flex-direction:column}.viewer-notes{order:0;flex:auto;width:100%;max-height:none}#stage{width:100%;height:clamp(380px,58vh,560px)}}
+-@media(max-width:720px){#legend{font-size:9.5px}#hint{display:none}}
++@media(max-width:720px){#legend{font-size:9.5px}#hint{font-size:9.5px;bottom:8px;right:8px;padding:5px 8px}
++  .tools{flex-direction:row;flex-wrap:wrap;justify-content:flex-end;left:8px;right:8px;top:8px;gap:4px}.tools .toolbtn{font-size:.58rem;padding:4px 7px;letter-spacing:.03em}}
+ /* ---- plans + prose ---- */
+ .plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:1rem}
+ .plans figure{margin:0;background:var(--bg-card);border:1px solid var(--border-light);border-radius:var(--radius-lg);overflow:hidden}
+@@ -150,7 +153,9 @@
+         <div class="tools">
+           <button class="toolbtn" id="ceilBtn">Ceiling: off</button>
+           <button class="toolbtn" id="topBtn">Top view</button>
++          <button class="toolbtn" id="povBtn">Seat view</button>
+           <button class="toolbtn" id="resetBtn">Reset view</button>
++          <button class="toolbtn" id="fullBtn">Full screen</button>
+         </div>
+         <div id="hint">drag = orbit · wheel = zoom · right-drag = pan</div>
+       </div>
+@@ -247,22 +252,36 @@
+     target.y+radius*Math.cos(phi),
+     target.z+radius*Math.sin(phi)*Math.cos(theta));
+   camera.lookAt(target);
++  // hide labels right in front of the lens (seat / mic views)
++  if(typeof root!=='undefined') root.traverse(o=>{ if(o.isSprite){ o.getWorldPosition(_lp); o.visible=_lp.distanceTo(camera.position)>1.1; } });
+ }
+-let drag=null,lx=0,ly=0;
++const _lp=new THREE.Vector3();
++/* mouse: left = orbit, right = pan, wheel = zoom.  touch: 1 finger = orbit, 2 fingers = pinch-zoom + pan. */
++const R_MIN=0.9, R_MAX=16;
++function orbit(dx,dy){ theta+=dx*0.006; phi=Math.max(0.12,Math.min(1.56,phi-dy*0.006)); }   // +dx so horizontal orbit feels natural with the X-mirrored scene
++function pan(dx,dy){ const f=radius*0.0016;
++  const right=new THREE.Vector3().subVectors(camera.position,target).cross(new THREE.Vector3(0,1,0)).normalize();
++  target.addScaledVector(right,-dx*f); target.y+=dy*f; }
++const ptrs=new Map(); let drag=null,lx=0,ly=0,pinch=null;
++function two(){const [a,b]=[...ptrs.values()];return {d:Math.hypot(a.x-b.x,a.y-b.y),x:(a.x+b.x)/2,y:(a.y+b.y)/2};}
+ canvas.addEventListener('contextmenu',e=>e.preventDefault());
+-canvas.addEventListener('pointerdown',e=>{drag=e.button;lx=e.clientX;ly=e.clientY;canvas.setPointerCapture(e.pointerId);});
+-canvas.addEventListener('pointerup',()=>drag=null);
++canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
++  if(ptrs.size===2){drag=null;pinch=two();} else if(ptrs.size===1){drag=e.pointerType==='mouse'?e.button:0;lx=e.clientX;ly=e.clientY;} });
++function up(e){ptrs.delete(e.pointerId);pinch=null;
++  if(ptrs.size===1){const p=[...ptrs.values()][0];drag=0;lx=p.x;ly=p.y;} else drag=null;}
++canvas.addEventListener('pointerup',up); canvas.addEventListener('pointercancel',up);
+ canvas.addEventListener('pointermove',e=>{
++  if(!ptrs.has(e.pointerId))return; ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
++  if(pinch&&ptrs.size===2){const n=two();
++    if(n.d>0&&pinch.d>0) radius=Math.max(R_MIN,Math.min(R_MAX,radius*pinch.d/n.d));
++    pan(n.x-pinch.x,n.y-pinch.y); pinch=n; applyCam(); return;}
+   if(drag===null)return;
+   const dx=e.clientX-lx, dy=e.clientY-ly; lx=e.clientX; ly=e.clientY;
+-  if(drag===0){ theta+=dx*0.006; phi=Math.max(0.12,Math.min(1.52,phi-dy*0.006)); }   // +dx so horizontal orbit feels natural with the X-mirrored scene
+-  else { const f=radius*0.0016;
+-    const right=new THREE.Vector3().subVectors(camera.position,target).cross(new THREE.Vector3(0,1,0)).normalize();
+-    const up=new THREE.Vector3(0,1,0);
+-    target.addScaledVector(right,-dx*f); target.addScaledVector(up,dy*f); }
++  if(drag===0) orbit(dx,dy); else pan(dx,dy);
+   applyCam();
+ });
+-canvas.addEventListener('wheel',e=>{e.preventDefault();radius=Math.max(2.2,Math.min(16,radius*(1+Math.sign(e.deltaY)*0.08)));applyCam();},{passive:false});
++canvas.addEventListener('wheel',e=>{e.preventDefault();radius=Math.max(R_MIN,Math.min(R_MAX,radius*(1+Math.sign(e.deltaY)*0.08)));applyCam();},{passive:false});
++const TOUCH=window.matchMedia&&matchMedia('(pointer:coarse)').matches;
+ 
+ /* ---------- helpers ---------- */
+ const root=new THREE.Group(); scene.add(root);
+@@ -756,41 +775,40 @@
+   label('SINGER',x,0.95,z,0.42,'#7a3d18');
+ }
+ // half-round reflection filter on the mic, on the side facing (dx,dz) (= away from the singer)
+-function reflectionFilter(x,z,dx,dz){
++function reflectionFilter(x,z,dx,dz,y=1.46){
+   const a=Math.atan2(dx,dz);
+   const f=new THREE.Mesh(new THREE.CylinderGeometry(0.22,0.22,0.34,28,1,true,a-1.3,2.6),
+     new THREE.MeshStandardMaterial({color:COL.panel,roughness:.95,side:THREE.DoubleSide}));
+-  f.position.set(x,1.46,z);root.add(f);
++  f.position.set(x,y,z);root.add(f);
+ }
+ 
+ /* ---------- Option D (recommended GIK + ASC positions), 2 modes x StudioTraps on/off ---------- */
+ const D={head:{x:1.96,z:RW/2}, m1:{x:3.267,z:0.75}, m2:{x:3.267,z:2.15},   // 75 cm off side walls; rear corner 5 cm off the wall (toe-in incl.)
+-  mic:{x:1.45,z:RW/2+0.20}, singer:{x:1.08,z:RW/2+0.20},   // 20 cm north of the width centre-line
++  mic:{x:1.70,z:RW/2+0.20}, singer:{x:1.33,z:RW/2+0.20},   // 20 cm north of the width centre-line; 25 cm east of the old spot so the seated Aeron clears the sofa bed (edge x 0.85)
+   trapsMix:[[2.62,2.42,-1,0],[2.62,0.30,-1,0],[1.10,1.00,-1,0],[1.10,1.30,-1,0],[1.10,1.60,-1,0],[1.10,1.90,-1,0]],
+-  trapsRec:[[1.86,1.83],[1.86,1.47],[1.59,2.08],[1.59,1.22],[1.22,2.04],[1.22,1.26]]};
++  trapsRec:[[2.11,1.83],[2.11,1.47],[1.84,2.08],[1.84,1.22],[1.47,2.04],[1.47,1.26]]};
+ function dRoom(){
+   monitor(D.m1.x,D.m1.z,D.head,1); monitor(D.m2.x,D.m2.z,D.head,-1);
+   desk(2.69,RW/2,1.02,1.37);                                               // back edge 30 cm off the east wall
+   bed(0.02,1.075,0.83,1.805); cabinet(0.02,0.02,0.40,0.90);               // sofa bed north, Nao cabinet south (west wall)
+   cornerPanels(RL,0,0.89); cornerPanels(RL,RW);                            // front corners, GIK 70 Hz Range Limiter: NE 120+120, SE 120+90 (beam 211–240 cm)
+-  cornerTrap(0,RW,1.76,1.80); soffit(0.21,0.21);                          // rear: above the sofa (from 86 cm); GIK Soffit on the cabinet (145–265 cm)
++  cornerTrap(0,RW,1.76,1.80);                                              // rear: above the sofa (from 86 cm). SW corner above the cabinet left empty: only 25 cm clear (user, 2026-12-18)
+   wallPanel(3.45,1.3,D.m1.z,'x'); wallPanel(3.45,1.3,D.m2.z,'x');         // front (east) behind monitors
+   wallPanel(2.72,1.3,RW-0.05,'z'); wallPanel(2.72,1.3,0.05,'z');          // 1st reflection N/S
+   wallPanel(1.95,1.3,RW-0.05,'z'); wallPanel(1.95,1.3,0.05,'z');          // 2nd reflection N/S
+-  wallPanel(0.09,1.50,D.singer.z-0.30,'x',0.17); wallPanel(0.09,1.50,D.singer.z+0.30,'x',0.17); // west wall above the sofa: 2 × FlexRange 70 Full Range behind the singer, 90–210 cm
++  wallPanel(0.075,1.50,D.singer.z-0.30,'x',0.14); wallPanel(0.09,1.50,D.singer.z+0.30,'x',0.17); // west wall above the sofa, behind the singer, 90–210 cm: the owned 244 (off its stand) + 1 FlexRange 70 Full Range
+   [0.55,1.15,1.75,2.35].forEach(z=>ceilingCloud(2.65,z));                // 4 Full Range 90 Hz over the mix seat's ceiling bounce
+-  [1.35,1.95].forEach(z=>ceilingCloud(1.27,z));                            // 2 over the vocal spot (GIK)
++  [1.35,1.95].forEach(z=>ceilingCloud(1.45,z));                            // 2 over the vocal spot's ceiling bounce (GIK), mouth–mic midpoint x≈1.52
+   coatStand(2.25,2.70,'x');
+   enterArrow();
+ }
+ // 4-trap subsets (ASC names no 4-trap setup): MIX keeps both side-wall intersection traps + the two rear traps straight
+ // behind the head; REC keeps the closed end of the QSF ring (behind + beside the mic) and drops the pair at the singer's opening.
+ D.trapsMix4=[0,1,3,4].map(i=>D.trapsMix[i]); D.trapsRec4=D.trapsRec.slice(0,4);
+-function mixBuild(traps){ dRoom(); standPanel(1.95,0.21,'x'); listener(D.head,{x:1,z:0},'seat 154 cm'); firingTriangle(D.m1,D.m2,D.head);
++function mixBuild(traps){ dRoom(); listener(D.head,{x:1,z:0},'seat 154 cm'); firingTriangle(D.m1,D.m2,D.head);
+   traps.forEach(([x,z,rx,rz])=>studioTrap(x,z,rx,rz)); }
+ function recBuild(traps){ dRoom(); aeronChair(D.singer.x-0.12,D.singer.z,Math.PI/2);   // user records seated (2026-12-18): Aeron at the vocal spot, facing east
+-  if(!traps.length){ reflectionFilter(D.mic.x,D.mic.z,1,0); standPanel((D.mic.x+D.singer.x)/2,D.mic.z+0.55,'x',1.10); }   // stand panel 55 cm north of the vocal spot, parallel to the north wall (my adaptation)
+-  else standPanel(1.95,0.21,'x');                                          // parked by the south wall
++  if(!traps.length) reflectionFilter(D.mic.x,D.mic.z,1,0,1.15);               // no stand panel: the north-wall bounce is already ~22 dB down (distance + cardioid side)
+   traps.forEach(([x,z])=>studioTrap(x,z,D.mic.x-x,D.mic.z-z));          // reflectors face the mic = live; turn outward = dry
+   mic(D.mic.x,D.mic.z,-1,0,1.15); seatedSinger(D.singer.x,D.singer.z,1,0); }
+ const LAYOUTS={
+@@ -815,8 +833,8 @@
+ <div class="fix warn">My adaptation; ASC names no spots.</div>`,
+ rec0:`<span class="tag">REC · no StudioTraps</span>
+ <div class="fix">Seated, <b>37 cm</b> from the mic, facing the desk.</div>
+-<div class="fix">West wall: <b>2 × GIK 70 Hz</b> behind you, 90–210 cm.</div>
+-<div class="fix warn">Stand panel <b>55 cm</b> north: my adaptation.</div>`,
++<div class="fix">West wall behind you: <b>your 244 + 1 GIK 70 Hz</b>, 90–210 cm. No stand needed.</div>
++<div class="fix warn">Spot moved <b>25 cm</b> east so the Aeron clears the bed.</div>`,
+ rec4:`<span class="tag">REC · + 4 StudioTraps</span>
+ <div class="fix">Closed half of the QSF ring.</div>
+ <div class="fix warn">My subset; ASC’s smallest ring is 6.</div>`,
+@@ -832,6 +850,7 @@
+   document.getElementById('side').innerHTML=NOTES[k];
+   document.querySelectorAll('.verbtns [data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===state.mode));
+   document.querySelectorAll('.verbtns [data-traps]').forEach(b=>b.classList.toggle('active',+b.dataset.traps===state.traps));
++  const pb=document.getElementById('povBtn'); if(pb) pb.textContent=state.mode==='mix'?'Seat view':'Mic view';
+   renderLegend();
+ }
+ function renderLegend(){
+@@ -870,6 +889,18 @@
+   phi=0.62;theta=1.9;radius=6.4;topView=false;
+   document.getElementById('topBtn').textContent='Top view';
+   target.set(RL/2,0.9,RW/2);applyCam();});
++/* POV: MIX = from the listening seat toward the monitors; REC = from behind the mic toward the singer + west wall.
++   World x is mirrored (x_world = RL - x_model). */
++document.getElementById('povBtn').addEventListener('click',()=>{
++  topView=false; document.getElementById('topBtn').textContent='Top view';
++  if(state.mode==='mix'){ target.set(RL-D.m1.x,1.12,D.head.z); radius=1.75; phi=1.50; theta=Math.PI/2; }
++  else { target.set(RL-D.singer.x,1.05,D.singer.z); radius=1.94; phi=1.03; theta=-1.0; }
++  applyCam();});
++const fullBtn=document.getElementById('fullBtn');
++fullBtn.addEventListener('click',()=>{const on=stageEl.classList.toggle('full');document.body.classList.toggle('stage-full',on);
++  fullBtn.textContent=on?'Exit full screen':'Full screen';resize();});
++document.addEventListener('keydown',e=>{if(e.key==='Escape'&&stageEl.classList.contains('full'))fullBtn.click();});
++if(TOUCH) document.getElementById('hint').textContent='1 finger = orbit · 2 fingers = zoom / pan';
+ 
+ /* ---------- loop ---------- */
+ const stageEl=document.getElementById('stage');
+@@ -883,7 +914,7 @@
+    about the room centre so left/right match the 2D. (Labels are sprites — their
+    x-scale is negated in label() so text stays readable.) */
+ root.scale.x=-1; root.position.x=RL; shell.scale.x=-1; shell.position.x=RL;
+-applyCam();show();resize();
++show();applyCam();resize();
+ requestAnimationFrame(resize);            // re-measure after first layout pass
+ (function loop(){requestAnimationFrame(loop);renderer.render(scene,camera);})();
+ 
