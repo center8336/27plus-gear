@@ -1,0 +1,230 @@
+diff -ruN a/src/assemble_room.py b/src/assemble_room.py
+--- a/src/assemble_room.py	2026-12-18 02:40:20.026547502 +0000
++++ b/src/assemble_room.py	2026-12-18 02:40:20.029993478 +0000
+@@ -202,8 +202,8 @@
+ 
+   <section class="section prose" id="acoustics">
+     <div class="section-head"><span class="section-num">04</span><h2 class="section-title">Acoustics &amp; Tracking</h2><span class="section-cjk">聲 學 ／ 收 音</span></div>
+-    <p><b>Mix.</b> Unequal wall / side / floor distances (34 / 75 / ~110&nbsp;cm), as GIK advises. Two 70&nbsp;Hz Range Limiters across each front corner; 4 ceiling panels over the seat.</p>
+-    <p><b>Rec.</b> Mic 20&nbsp;cm off the centre line (GIK: avoid bass peaks and nulls); 2 ceiling panels above and a panel behind the mic (GIK).</p>
++    <p><b>Mix.</b> Unequal wall / side / floor distances (34 / 75 / ~110&nbsp;cm), as GIK advises. 70&nbsp;Hz Range Limiters across the front corners: 120 + 120&nbsp;cm NE, 120 + 90&nbsp;cm SE (beam 211–240&nbsp;cm); 4 ceiling panels over the seat. GIK Soffit on the cabinet in the SW corner: the 42&nbsp;cm nook is too narrow for a 45° panel (my pick).</p>
++    <p><b>Rec.</b> Seated. Mic 20&nbsp;cm off the centre line (GIK: avoid bass peaks and nulls); 2 ceiling panels above (GIK). The mic faces the west wall, so 2 Full Range 70&nbsp;Hz panels hang there behind the singer, 90–210&nbsp;cm; the stand panel sits 55&nbsp;cm north (my adaptation).</p>
+     <p><b>StudioTraps.</b> REC with 6 = ASC QSF Mini: mic in the middle, singer at the open end. Mix spots and 4-trap sets are my adaptation; ASC names none.</p>
+   </section>
+ 
+diff -ruN a/src/studio_2d_plans.py b/src/studio_2d_plans.py
+--- a/src/studio_2d_plans.py	2026-12-18 02:40:20.026689050 +0000
++++ b/src/studio_2d_plans.py	2026-12-18 02:40:20.030073856 +0000
+@@ -58,9 +58,9 @@
+     ax.set_xlim(-0.7,RL+0.9); ax.set_ylim(-1.42,RW+0.9); ax.set_aspect("equal"); ax.axis("off")
+ 
+ # ---------- element helpers ----------
+-def wall_panel(ax,x,y,axis):
+-    """axis 'x' -> mounts on E/W wall (tall in y); axis 'y' -> mounts on N/S wall (wide in x)."""
+-    w,h=(0.12,0.6) if axis=='x' else (0.6,0.12)
++def wall_panel(ax,x,y,axis,d=0.12):
++    """axis 'x' -> mounts on E/W wall (tall in y); axis 'y' -> mounts on N/S wall (wide in x). d = depth."""
++    w,h=(d,0.6) if axis=='x' else (0.6,d)
+     ax.add_patch(Rectangle((x-w/2,y-h/2),w,h,facecolor=PURPLE,edgecolor=C["edge"],lw=.8,zorder=6))
+ 
+ def corner_trap(ax,cx,cy,high=None):
+@@ -137,6 +137,12 @@
+     ax.text(cx,cy,"litter",fontsize=5.4,color="#2e3138",ha="center",va="center",weight="bold",zorder=7)
+ 
+ 
++def soffit(ax):
++    """GIK Soffit Bass Trap 41 × 41 cm on the Nao cabinet (145–265 cm) in the SW nook, beside the column."""
++    ax.add_patch(Rectangle((0.005,0.005),0.41,0.41,facecolor=PURPLE,alpha=.55,edgecolor=C["edge"],lw=.8,ls=(0,(3,2)),zorder=7.5))
++    ax.text(0.62,0.50,"Soffit\non cabinet",fontsize=5.2,color=C["edge"],ha="center",va="center",weight="bold",zorder=9,
++            bbox=dict(boxstyle="round,pad=0.15",facecolor="white",edgecolor="none",alpha=.85))
++
+ def cabinet(ax,x0,y0,w,d):
+     """Nao cabinet (90 W × 40 D × 145 H) against the west wall, south end (in the nook, beside the column)."""
+     ax.add_patch(Rectangle((x0,y0),w,d,facecolor="#3a3430",edgecolor="#1f1b18",lw=1,zorder=6))
+@@ -215,13 +221,13 @@
+     cabinet(ax,0.02,0.02,0.40,0.90)
+     desk(ax,2.69,RW/2,1.02,1.37); monitors(ax,D_M1,D_M2,D_HEAD,tri=show_seat)
+     if show_seat: seat(ax,D_HEAD,True,head_lab,below=True)
+-    else: ax.add_patch(Circle((2.62,0.40),0.33,facecolor=C["chair"],edgecolor="#5b606c",lw=1,alpha=.55,zorder=5.5))  # Aeron parked south of the desk (arms don't clear the drawer)
++    else: ax.add_patch(Circle((D_SINGER[0]-0.14,D_SINGER[1]),0.30,facecolor=C["chair"],edgecolor="#5b606c",lw=1,alpha=.55,zorder=5.5))  # user records seated: Aeron at the vocal spot
+     corner_panel(ax,RL,0); corner_panel(ax,RL,RW)
+-    corner_trap(ax,0,0,"above\ncabinet"); corner_trap(ax,0,RW,"above\nsofa")      # rear pair hung high (furniture in the corners)
++    soffit(ax); corner_trap(ax,0,RW,"above\nsofa")      # rear: GIK Soffit on the cabinet; trap hung high above the sofa
+     wall_panel(ax,3.45,D_M1[1],'x'); wall_panel(ax,3.45,D_M2[1],'x')     # front (east) behind monitors
+     wall_panel(ax,2.72,RW-0.05,'y');   wall_panel(ax,2.72,0.05,'y')      # 1st reflection N/S
+     wall_panel(ax,1.95,RW-0.05,'y');   wall_panel(ax,1.95,0.05,'y')      # 2nd reflection N/S
+-    wall_panel(ax,0.05,1.60,'x');      wall_panel(ax,0.05,2.35,'x')      # west wall, above the sofa
++    wall_panel(ax,0.095,1.35,'x',0.17); wall_panel(ax,0.095,1.95,'x',0.17)   # west wall above the sofa: 2 × FlexRange 70 Full Range behind the singer
+     for c in D_CLOUDS_MIX+D_CLOUDS_REC: cloud(ax,*c)
+     coat_stand(ax,2.25,2.70,True)
+ 
+@@ -240,14 +246,15 @@
+              (1.10,1.00,-1,0),(1.10,1.30,-1,0),(1.10,1.60,-1,0),(1.10,1.90,-1,0)]  # 240 cm off the east wall, reflector to the west
+ # REC = QSF-Mini horseshoe (6 traps, ~90 cm), mic at the centre, opening to the west (singer's side)
+ # Vocal spot sits 20 cm NORTH of the room's width centre-line (GIK: avoid the modal peak/null on the centre line);
+-# the west-wall panel behind the singer spans 130–190 cm from the south wall, so it still covers the singer.
++# the two west-wall panels behind the singer span 105–225 cm from the south wall, centred on the singer.
+ D_MIC=(1.45,RW/2+0.20); D_SINGER=(1.08,RW/2+0.20)
+ D_TRAPS_REC=[(x,y+0.20) for x,y in [(1.86,1.63),(1.86,1.27),(1.59,1.88),(1.59,1.02),(1.22,1.84),(1.22,1.06)]]
+ 
+ 
+ # Free-standing GIK Full Range 90 Hz panel on a FlexRange Panel Stand (60 W × 120 H × 14 D, raised ~30 cm):
+-# parked 14 cm in front of the south wall's 2nd-reflection panel; moved 45 cm behind the mic for REC without traps.
+-D_STAND_PARK=(1.95,0.21,'y'); D_STAND_REC=(1.90,RW/2+0.20,'x')
++# parked 14 cm in front of the south wall's 2nd-reflection panel; for REC without traps it stands 55 cm north of the
++# vocal spot, parallel to the north wall (blocks mouth -> north wall -> mic; my adaptation).
++D_STAND_PARK=(1.95,0.21,'y'); D_STAND_REC=(1.265,RW/2+0.75,'y')
+ def stand_panel(ax,x,y,axis):
+     w,h=(0.60,0.14) if axis=='y' else (0.14,0.60)
+     ax.add_patch(Rectangle((x-w/2,y-h/2),w,h,facecolor=PURPLE,edgecolor=OFFBLACK,lw=1.2,zorder=7.6))
+@@ -274,7 +281,7 @@
+ def layout_R(ax):
+     """D — REC, no StudioTraps: Aeron parked south of the desk, sing facing the desk with the back to the sofa; reflection filter behind the mic."""
+     d_room(ax,show_seat=False)
+-    refl_filter(ax,D_MIC[0],D_MIC[1],1,0); stand_panel(ax,*D_STAND_REC)      # GIK: absorption behind the mic
++    refl_filter(ax,D_MIC[0],D_MIC[1],1,0); stand_panel(ax,*D_STAND_REC)      # stand panel north of the vocal spot
+     mic(ax,D_MIC[0],D_MIC[1],1,0)
+     singer(ax,D_SINGER[0],D_SINGER[1],1,0)
+ 
+@@ -309,7 +316,7 @@
+        ("V1T","MIX + 6 StudioTraps",layout_V1T,
+         "2 side traps + 4 in a row 86 cm behind the ear. Grey arc = reflector."),
+        ("R","REC — no StudioTraps",layout_R,
+-        "Mic 145 cm off the west wall, singer 37 cm away; panel 45 cm behind the mic."),
++        "Seated, 37 cm from the mic; 2 GIK 70 Hz behind you, stand panel to the north."),
+        ("RT4","REC + 4 StudioTraps",layout_RT4,
+         "Closed half of the QSF ring (my subset)."),
+        ("RT","REC + 6 StudioTraps (ASC QSF Mini)",layout_RT,
+diff -ruN a/studio-room-3d.html b/studio-room-3d.html
+--- a/studio-room-3d.html	2026-12-18 02:40:20.024178840 +0000
++++ b/studio-room-3d.html	2026-12-18 02:40:20.028267042 +0000
+@@ -603,7 +603,7 @@
+ }
+ // mic: NU-100 GOLD on Off-Black stand. (dx,dz) = direction the singer faces INTO (the absorption);
+ // the cardioid's rejecting rear then points back at the room / monitors.
+-function mic(x,z,dx,dz){
++function mic(x,z,dx,dz,h=1.46){   // h = capsule height (1.15 for a seated singer)
+   const L=Math.hypot(dx,dz)||1; dx/=L; dz/=L;
+   const stand=new THREE.Mesh(new THREE.CylinderGeometry(0.018,0.028,1.45,12),
+     new THREE.MeshStandardMaterial({color:COL.offblack,roughness:.55,metalness:.3}));
+@@ -616,41 +616,47 @@
+   // capsule (gold) at mouth height
+   const cap=new THREE.Mesh(new THREE.CylinderGeometry(0.035,0.035,0.16,18),
+     new THREE.MeshStandardMaterial({color:COL.gold,roughness:.3,metalness:.85}));
+-  cap.position.set(x,1.46,z);root.add(cap);
++  cap.position.set(x,h,z);root.add(cap);
+   // pop filter ring just in front, facing the singer
+   const pf=new THREE.Mesh(new THREE.TorusGeometry(0.07,0.012,8,20),
+     new THREE.MeshStandardMaterial({color:COL.offblack,roughness:.6}));
+-  pf.position.set(x+dx*0.14,1.46,z+dz*0.14);pf.lookAt(x+dx,1.46,z+dz);root.add(pf);
++  pf.position.set(x+dx*0.14,h,z+dz*0.14);pf.lookAt(x+dx,h,z+dz);root.add(pf);
+   // sing-in direction (toward the treated surface)
+   const lm=new THREE.LineDashedMaterial({color:COL.offblack,dashSize:0.05,gapSize:0.04,transparent:true,opacity:.55});
+-  const lg=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x,1.46,z),new THREE.Vector3(x+dx*0.7,1.46,z+dz*0.7)]);
++  const lg=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x,h,z),new THREE.Vector3(x+dx*0.7,h,z+dz*0.7)]);
+   const ln=new THREE.Line(lg,lm);ln.computeLineDistances();root.add(ln);
+   label('REC · NU-100',x,1.80,z,0.54,'#8a6a12');
+ }
+ // purple acoustic panel mounted flat on a wall (normalAxis: 'x' east/west, 'z' north/south)
+-function wallPanel(x,y,z,normalAxis){
+-  const dims = normalAxis==='x' ? [0.10,1.2,0.6] : [0.6,1.2,0.10];
++function wallPanel(x,y,z,normalAxis,d=0.10){
++  const dims = normalAxis==='x' ? [d,1.2,0.6] : [0.6,1.2,d];
+   box(...dims,x,y,z,COL.panel,{rough:.95});
+   edge(...dims,x,y,z,0x4a4b86);
+ }
+-// GIK FlexRange Bass Trap Panel 70 Hz Range Limiter: 60 W × 120 H × 19 D cm, two stacked, straddling a wall-wall corner
+-function cornerPanels(cx,cz){
++// GIK FlexRange Bass Trap Panel 70 Hz Range Limiter: 60 W × 120 H × 19 D cm, two stacked, straddling a wall-wall corner.
++// top = height of the upper panel: 1.19 (60×120) or 0.89 (60×90, where the beam is only 211–240 cm high).
++function cornerPanels(cx,cz,top=1.19){
+   const sx = cx<RL/2 ? 1 : -1, sz = cz<RW/2 ? 1 : -1, off=0.30/Math.SQRT2+0.095/Math.SQRT2;
+   const x=cx+sx*off, z=cz+sz*off, ang=Math.atan2(sx,sz);
+-  [0.61,1.82].forEach(y=>{ box(0.60,1.19,0.19,x,y,z,0x4d4e8f,{rough:.95,rotY:ang}); edge(0.60,1.19,0.19,x,y,z,0x2f3070,ang); });
+-  label('GIK 70 Hz ×2',x,2.55,z,0.4,'#2f3070');
++  [[0.61,1.19],[1.215+top/2,top]].forEach(([y,h])=>{ box(0.60,h,0.19,x,y,z,0x4d4e8f,{rough:.95,rotY:ang}); edge(0.60,h,0.19,x,y,z,0x2f3070,ang); });
++  label(top<1?'GIK 70 Hz 120+90':'GIK 70 Hz ×2',x,top<1?2.30:2.55,z,0.4,'#2f3070');
+ }
+ // GIK Full Range 90 Hz panel (60 W × 120 H × 14 D) on a FlexRange Panel Stand, raised ~30 cm; along = 'x' or 'z' (wide axis)
+-function standPanel(x,z,along){
++function standPanel(x,z,along,y=0.90){   // y = panel centre: 0.90 on a 30 cm stand, 1.10 on a 50 cm stand
+   const ax=along==='x';
+-  box(ax?0.60:0.14,1.20,ax?0.14:0.60,x,0.90,z,COL.panel,{rough:.95}); edge(ax?0.60:0.14,1.20,ax?0.14:0.60,x,0.90,z,0x4a4b86);
+-  [-0.22,0.22].forEach(o=>box(ax?0.04:0.34,0.30,ax?0.34:0.04,ax?x+o:x,0.15,ax?z:z+o,COL.offblack,{rough:.6}));
+-  label('STAND PANEL',x,1.68,z,0.38,'#4a4b86');
++  box(ax?0.60:0.14,1.20,ax?0.14:0.60,x,y,z,COL.panel,{rough:.95}); edge(ax?0.60:0.14,1.20,ax?0.14:0.60,x,y,z,0x4a4b86);
++  [-0.22,0.22].forEach(o=>box(ax?0.04:0.34,y-0.60,ax?0.34:0.04,ax?x+o:x,(y-0.60)/2,ax?z:z+o,COL.offblack,{rough:.6}));
++  label('STAND PANEL',x,y+0.78,z,0.38,'#4a4b86');
+ }
+ function ceilingCloud(x,z){            // 120 cm along x, 60 cm along z
+   box(1.2,0.08,0.6,x,2.42,z,COL.panel,{rough:.95,opacity:.4});   // see-through so the room below stays readable
+   edge(1.2,0.08,0.6,x,2.42,z,0x4a4b86);
+ }
++// GIK Soffit Bass Trap (41 × 41 × 120 cm) standing on the Nao cabinet (top 145 cm) in the 42 cm SW nook beside the column
++function soffit(x,z){
++  box(0.41,1.20,0.41,x,2.05,z,COL.panel,{rough:.95}); edge(0.41,1.20,0.41,x,2.05,z,0x4a4b86);
++  label('GIK SOFFIT',x,2.50,z,0.38,'#4a4b86');
++}
+ // 45° corner bass trap straddling a vertical corner
+ function cornerTrap(cx,cz,y=1.0,h=1.8){
+   const sx = cx<RL/2 ? 1 : -1, sz = cz<RW/2 ? 1 : -1;
+@@ -730,6 +736,16 @@
+     const leg=new THREE.Mesh(new THREE.CylinderGeometry(0.009,0.009,0.34,6),new THREE.MeshStandardMaterial({color:COL.offblack,roughness:.5}));
+     leg.position.set(x+Math.sin(t)*0.13,0.12,z+Math.cos(t)*0.13);leg.rotation.x=Math.cos(t)*0.75;leg.rotation.z=-Math.sin(t)*0.75;root.add(leg);}
+ }
++// seated singer on the Aeron (simple figure), facing (dx,dz): mouth ~1.15 m
++function seatedSinger(x,z,dx,dz){
++  const skin=new THREE.MeshStandardMaterial({color:COL.head,roughness:.7});
++  const cloth=new THREE.MeshStandardMaterial({color:0x4a4f5c,roughness:.9});
++  const torso=new THREE.Mesh(new THREE.CylinderGeometry(0.15,0.13,0.55,14),cloth);torso.position.set(x-dx*0.06,0.80,z-dz*0.06);root.add(torso);
++  const thigh=new THREE.Mesh(new THREE.BoxGeometry(dx?0.42:0.30,0.13,dx?0.30:0.42),cloth);thigh.position.set(x+dx*0.14,0.54,z+dz*0.14);root.add(thigh);
++  const shin=new THREE.Mesh(new THREE.BoxGeometry(0.12,0.48,0.24),cloth);shin.position.set(x+dx*0.33,0.26,z+dz*0.33);root.add(shin);
++  const head=new THREE.Mesh(new THREE.SphereGeometry(0.10,18,14),skin);head.position.set(x,1.18,z);root.add(head);
++  label('SINGER (seated)',x,0.30,z-0.45,0.42,'#7a3d18');
++}
+ // standing singer (simple figure), facing (dx,dz)
+ function singer(x,z,dx,dz){
+   const skin=new THREE.MeshStandardMaterial({color:COL.head,roughness:.7});
+@@ -756,12 +772,12 @@
+   monitor(D.m1.x,D.m1.z,D.head,1); monitor(D.m2.x,D.m2.z,D.head,-1);
+   desk(2.69,RW/2,1.02,1.37);                                               // back edge 30 cm off the east wall
+   bed(0.02,1.075,0.83,1.805); cabinet(0.02,0.02,0.40,0.90);               // sofa bed north, Nao cabinet south (west wall)
+-  cornerPanels(RL,0); cornerPanels(RL,RW);                                 // front corners: 2 stacked GIK 70 Hz Range Limiter each
+-  cornerTrap(0,RW,1.76,1.80); cornerTrap(0,0,2.08,1.20);                  // rear pair hung high: above the sofa (from 86 cm) and the cabinet (from 148 cm)
++  cornerPanels(RL,0,0.89); cornerPanels(RL,RW);                            // front corners, GIK 70 Hz Range Limiter: NE 120+120, SE 120+90 (beam 211–240 cm)
++  cornerTrap(0,RW,1.76,1.80); soffit(0.21,0.21);                          // rear: above the sofa (from 86 cm); GIK Soffit on the cabinet (145–265 cm)
+   wallPanel(3.45,1.3,D.m1.z,'x'); wallPanel(3.45,1.3,D.m2.z,'x');         // front (east) behind monitors
+   wallPanel(2.72,1.3,RW-0.05,'z'); wallPanel(2.72,1.3,0.05,'z');          // 1st reflection N/S
+   wallPanel(1.95,1.3,RW-0.05,'z'); wallPanel(1.95,1.3,0.05,'z');          // 2nd reflection N/S
+-  wallPanel(0.05,1.55,1.60,'x'); wallPanel(0.05,1.55,2.35,'x');           // west wall above the sofa
++  wallPanel(0.09,1.50,D.singer.z-0.30,'x',0.17); wallPanel(0.09,1.50,D.singer.z+0.30,'x',0.17); // west wall above the sofa: 2 × FlexRange 70 Full Range behind the singer, 90–210 cm
+   [0.55,1.15,1.75,2.35].forEach(z=>ceilingCloud(2.65,z));                // 4 Full Range 90 Hz over the mix seat's ceiling bounce
+   [1.35,1.95].forEach(z=>ceilingCloud(1.27,z));                            // 2 over the vocal spot (GIK)
+   coatStand(2.25,2.70,'x');
+@@ -772,11 +788,11 @@
+ D.trapsMix4=[0,1,3,4].map(i=>D.trapsMix[i]); D.trapsRec4=D.trapsRec.slice(0,4);
+ function mixBuild(traps){ dRoom(); standPanel(1.95,0.21,'x'); listener(D.head,{x:1,z:0},'seat 154 cm'); firingTriangle(D.m1,D.m2,D.head);
+   traps.forEach(([x,z,rx,rz])=>studioTrap(x,z,rx,rz)); }
+-function recBuild(traps){ dRoom(); aeronChair(2.62,0.40,0);              // Aeron arms don't clear the keyboard drawer: park it south of the desk
+-  if(!traps.length){ reflectionFilter(D.mic.x,D.mic.z,1,0); standPanel(1.90,D.mic.z,'z'); }   // GIK: panel behind the mic
++function recBuild(traps){ dRoom(); aeronChair(D.singer.x-0.12,D.singer.z,Math.PI/2);   // user records seated (2026-12-18): Aeron at the vocal spot, facing east
++  if(!traps.length){ reflectionFilter(D.mic.x,D.mic.z,1,0); standPanel((D.mic.x+D.singer.x)/2,D.mic.z+0.55,'x',1.10); }   // stand panel 55 cm north of the vocal spot, parallel to the north wall (my adaptation)
+   else standPanel(1.95,0.21,'x');                                          // parked by the south wall
+   traps.forEach(([x,z])=>studioTrap(x,z,D.mic.x-x,D.mic.z-z));          // reflectors face the mic = live; turn outward = dry
+-  mic(D.mic.x,D.mic.z,-1,0); singer(D.singer.x,D.singer.z,1,0); }
++  mic(D.mic.x,D.mic.z,-1,0,1.15); seatedSinger(D.singer.x,D.singer.z,1,0); }
+ const LAYOUTS={
+ mix0:{build(){ mixBuild([]); }},
+ mix4:{build(){ mixBuild(D.trapsMix4); }},
+@@ -798,8 +814,9 @@
+ <div class="fix">2 side + 4 in a row <b>86 cm</b> behind you, reflectors to the walls.</div>
+ <div class="fix warn">My adaptation; ASC names no spots.</div>`,
+ rec0:`<span class="tag">REC · no StudioTraps</span>
+-<div class="fix">Mic <b>145 cm</b> off the west wall, singer <b>37 cm</b> away facing the desk.</div>
+-<div class="fix">Panel <b>45 cm</b> behind the mic + reflection filter.</div>`,
++<div class="fix">Seated, <b>37 cm</b> from the mic, facing the desk.</div>
++<div class="fix">West wall: <b>2 × GIK 70 Hz</b> behind you, 90–210 cm.</div>
++<div class="fix warn">Stand panel <b>55 cm</b> north: my adaptation.</div>`,
+ rec4:`<span class="tag">REC · + 4 StudioTraps</span>
+ <div class="fix">Closed half of the QSF ring.</div>
+ <div class="fix warn">My subset; ASC’s smallest ring is 6.</div>`,
