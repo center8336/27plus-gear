@@ -162,10 +162,10 @@ body.stage-full{overflow:hidden}
     </div>
     <div class="verbtns">
       <span class="grp">Mode</span>
-      <button data-mode="field" class="active">實測示意</button><button data-mode="mix">混音 Mix</button><button data-mode="rec">錄音 Rec</button>
+      <button data-mode="field" class="active">現況 As-Is（實測）</button><span class="grp">規劃 Planned</span><button data-mode="mix">混音 Mix</button><button data-mode="rec">錄音 Rec</button>
       <span id="trapControls" hidden><span class="grp">StudioTrap</span>
       <button data-traps="0" class="active">不加 Off</button><button data-traps="4">4 支</button><button data-traps="6">6 支</button></span>
-      <span class="keys">F = field · M = mix/rec · T = traps</span>
+      <span class="keys">F = 現況 As-Is · M = 規劃 mix/rec · T = traps</span>
     </div>
     <div class="viewer">
       <div id="stage">
@@ -836,6 +836,49 @@ function fieldPair(){
   }
   return [{x,z},{x,z:RW-z}];
 }
+/* ---------- 現況 As-Is acoustic treatment (confirmed by 宗欣, 2026-12-20) ----------
+   Drawn ONLY in 現況 As-Is（實測示意）. Mix / Rec keep the Planned D-version treatment in dRoom().
+   Front wall (east, x=RL): NE + SE corners 1 × GIK 244 Bass Trap each, 3 × 5 cm panels between them.
+   Side walls N/S, 1st reflection beside the desk: 2 × ~5 cm panels each (north window blind usually down).
+   Rear wall (west, x=0): SW corner, 1 × GIK 244 standing on the Nao cabinet top (145 cm);
+   4 × GIK Spot Panel 600 × 1200 × 50.8 mm, all on the west wall: 2 side by side above the sofa bed,
+   2 by the cabinet (1 above it, north of the 244; 1 beside it, between cabinet and bed).
+   Ceiling: untreated (Ceiling Cloud is Planned only).
+   Positions along the walls are estimated from the description / rear-wall photo; panel counts are confirmed. */
+const ASIS=0x1b2654, ASIS_EDGE=0x0d1430;
+function asisTrap244(cx,cz,y0){          // GIK 244 Bass Trap ~60 W × 120 H × 13.3 D cm, 45° across a vertical corner, standing from y0
+  const sx=cx<RL/2?1:-1, sz=cz<RW/2?1:-1, d=0.133, fw=0.60;
+  const off=(fw/2)/Math.SQRT2 + d/(2*Math.SQRT2);
+  const x=cx+sx*off, z=cz+sz*off, ang=Math.atan2(sx,sz);
+  box(fw,1.20,d,x,y0+0.60,z,ASIS,{rough:.95,rotY:ang}); edge(fw,1.20,d,x,y0+0.60,z,ASIS_EDGE,ang);
+  return [x,z];
+}
+function asisPanel(x,y,z,axis,w=0.60,h=1.20,d=0.05){   // flat panel; axis 'x' = on east/west wall, 'z' = on north/south wall
+  const dims = axis==='x' ? [d,h,w] : [w,h,d];
+  box(...dims,x,y,z,ASIS,{rough:.95}); edge(...dims,x,y,z,ASIS_EDGE);
+}
+function asIsTreatment(){
+  // front wall (east): corner 244s + 3 panels between
+  const ne=asisTrap244(RL,RW,0), se=asisTrap244(RL,0,0);
+  [0.775,1.45,2.125].forEach(z=>asisPanel(RL-0.025,1.15,z,'x',0.60,1.20,0.05));
+  label('GIK 244',ne[0]-0.25,1.55,ne[1]-0.25,0.36,'#1b2654');
+  label('GIK 244',se[0]-0.25,1.55,se[1]+0.25,0.36,'#1b2654');
+  label('5 cm ×3',RL-0.12,2.05,RW/2,0.36,'#1b2654');
+  // desk sides: 1st reflection points, 2 panels each
+  [2.40,3.06].forEach(x=>{ asisPanel(x,1.15,RW-0.025,'z',0.60,1.20,0.05); asisPanel(x,1.15,0.025,'z',0.60,1.20,0.05); });
+  label('5 cm ×2 · 捲簾常拉下',2.73,2.05,RW-0.12,0.5,'#1b2654');
+  label('5 cm ×2',2.73,2.05,0.12,0.36,'#1b2654');
+  // rear wall (west): SW 244 on the cabinet top (cabinet 0.02–0.42 × 0.02–0.92, top 145 cm)
+  const sw=asisTrap244(0,0,1.45);
+  label('GIK 244 · 櫃頂',sw[0]+0.35,2.62,sw[1]+0.1,0.44,'#1b2654');
+  const SP=0.0508, wx=SP/2+0.002;
+  asisPanel(wx,2.05,0.90,'x',0.60,1.20,SP);                 // 櫃上: above the cabinet, north of the SW 244 (bottom ≈ cabinet top)
+  asisPanel(wx,0.78,1.12,'x',0.60,1.20,SP);                 // 櫃旁: beside the cabinet, between cabinet and bed (estimated)
+  [1.72,2.52].forEach(z=>asisPanel(wx,1.50,z,'x',0.60,1.20,SP));   // 床上方並排 2 片, gap 20 cm
+  label('SPOT · 櫃上',0.12,2.05,0.90,0.36,'#1b2654');
+  label('SPOT · 櫃旁',0.12,1.55,1.12,0.36,'#1b2654');
+  label('SPOT ×2 · 床上方',0.12,2.32,2.12,0.5,'#1b2654');
+}
 function fieldBuild(){
   const [a,b]=fieldPair();
   monitor(a.x,a.z,D.head,1); monitor(b.x,b.z,D.head,-1);
@@ -843,6 +886,7 @@ function fieldBuild(){
   bed(0.02,1.075,0.83,1.805); cabinet(0.02,0.02,0.40,0.90);
   coatStand(2.25,2.70,'x'); enterArrow();
   listeningSeat(a,b);
+  asIsTreatment();                                                        // 現況 As-Is panels (Planned treatment lives in dRoom only)
 }
 function listeningSeat(a,b){
   listener(D.head,{x:1,z:0},'C · '+EAR_EAST_CM+' cm');
@@ -890,26 +934,30 @@ rec6:{build(){ recBuild(D.trapsRec); }},
 /* ---------- side-panel copy ---------- */
 const rearRowCm=Math.round((D.head.x-D.trapsMix[2][0])*100);
 const NOTES={
-field0:`<span class="tag">FIELD · 耳位與喇叭</span>
+field0:`<span class="tag">現況 AS-IS · 實測示意</span>
 <div class="fix">耳位 C 距東牆 <b>${EAR_EAST_CM} cm</b>，左右置中。</div>
 <div class="fix">坐姿耳高 <b>${EAR_HEIGHT_CM} cm</b>，高音單體中心比耳位低 <b>${EAR_HEIGHT_CM-TWEETER_CM} cm</b>。</div>
 <div class="fix">左右喇叭最靠近側牆的箱體外緣，離牆各 <b>${EDGE_CM.join('–')} cm</b>。</div>
-<div class="fix warn">以 44 cm 示意，喇叭前後位置沿用 D 版，朝向耳位。此圖省略聲學處理。</div>`,
-mix0:`<span class="tag">MIX · D 版配置提案</span>
+<div class="fix warn">以 44 cm 示意，喇叭前後位置沿用 D 版，朝向耳位。吸音板為<b>現況 As-Is</b>。</div>
+<div class="fix">前牆：NE／SE 角各 1 座 GIK 244，中間 3 片 5 cm 板。</div>
+<div class="fix">書桌兩側（北／南第一反射點）各 2 片約 5 cm 板；北窗捲簾常拉下。</div>
+<div class="fix">後牆：西南角櫃頂 1 座 GIK 244，4 片 GIK Spot Panel（60 × 120 × 5.08 cm），床上方並排 2 片、櫃上／櫃旁 2 片。</div>
+<div class="fix warn">天花板現況未處理。牆上位置依描述與後牆照片估計。按 M 切換規劃 Planned（混音／錄音）。</div>`,
+mix0:`<span class="tag">規劃 PLANNED · MIX · D 版配置提案</span>
 <div class="fix">耳位 C 距東牆 <b>${EAR_EAST_CM} cm</b>，喇叭中心距側牆各 <b>75 cm</b>。</div>
 <div class="fix warn">此處標示箱體中心。切換「實測示意」可查看現場外緣距離。</div>`,
-mix4:`<span class="tag">MIX · D 版 + 4 StudioTraps</span>
+mix4:`<span class="tag">規劃 PLANNED · MIX · D 版 + 4 StudioTraps</span>
 <div class="fix">兩側各 1 支，另外 2 支在耳位 C 後方 <b>${rearRowCm} cm</b>。</div>`,
-mix6:`<span class="tag">MIX · D 版 + 6 StudioTraps</span>
+mix6:`<span class="tag">規劃 PLANNED · MIX · D 版 + 6 StudioTraps</span>
 <div class="fix">兩側各 1 支，另外 4 支在耳位 C 後方 <b>${rearRowCm} cm</b> 排成一列，反射面朝牆。</div>`,
-rec0:`<span class="tag">REC · no StudioTraps</span>
+rec0:`<span class="tag">規劃 PLANNED · REC · no StudioTraps</span>
 <div class="fix">Seated, <b>37 cm</b> from the mic, facing the desk.</div>
 <div class="fix">West wall behind you: <b>your 244 + 1 GIK 70 Hz</b>, 90–210 cm. No stand needed.</div>
 <div class="fix warn">Spot moved <b>25 cm</b> east so the Aeron clears the bed.</div>`,
-rec4:`<span class="tag">REC · + 4 StudioTraps</span>
+rec4:`<span class="tag">規劃 PLANNED · REC · + 4 StudioTraps</span>
 <div class="fix">Closed half of the QSF ring.</div>
 <div class="fix warn">My subset; ASC’s smallest ring is 6.</div>`,
-rec6:`<span class="tag">REC · + 6 StudioTraps</span>
+rec6:`<span class="tag">規劃 PLANNED · REC · + 6 StudioTraps</span>
 <div class="fix">ASC QSF Mini: reflectors <b>in = livelier</b>, <b>out = drier</b>.</div>`,
 };
 
@@ -936,11 +984,13 @@ function renderLegend(){
     <div class="row"><span class="sw" style="background:#c0683b"></span>耳位 C 到東牆 · East wall</div>
     <div class="row"><span class="sw" style="background:#16181c"></span>Barefoot Footprint 03</div>
     <div class="row"><span class="sw" style="background:#4a2e20"></span>混音桌 · Desk</div>
-    <div class="row"><span class="sw" style="background:#2f6f86"></span>沙發床與入口 · Sofa bed / entry</div>`;
+    <div class="row"><span class="sw" style="background:#2f6f86"></span>沙發床與入口 · Sofa bed / entry</div>
+    <div class="row"><span class="sw" style="background:#1b2654"></span>現況 As-Is：GIK 244 Bass Trap · 5 cm 吸音板 · GIK Spot Panel</div>
+    <div class="row"><span class="sw" style="background:#3a3430"></span>Nao cabinet（西南角櫃頂放 GIK 244）</div>`;
     return;
   }
   document.getElementById('legend').innerHTML=`
-   <div class="row"><span class="sw" style="background:#6667AB"></span>GIK panel (ceiling ones see-through) · StudioTrap</div>
+   <div class="row"><span class="sw" style="background:#6667AB"></span>規劃 Planned：GIK panel (ceiling ones see-through) · StudioTrap</div>
    <div class="row"><span class="sw" style="background:#4d4e8f"></span>GIK 70 Hz Range Limiter, 2 per front corner</div>
    <div class="row"><span class="sw" style="background:#c7ccd1"></span>StudioTrap treble reflector side</div>
    <div class="row"><span class="sw" style="background:#141416"></span>mic stand · NU-100 Gold capsule</div>
