@@ -155,9 +155,10 @@ body.stage-full{overflow:hidden}
   <section class="section" id="viewer">
     <div class="section-head"><span class="section-num">01</span><h2 class="section-title">Interactive 3D</h2><span class="section-cjk">立 體 預 覽</span></div>
     <div class="measure-line" aria-label="實測基準">
-      <span>耳位 C 到東牆 <strong>145 cm</strong></span>
+      <span>耳位 C 到東牆 <strong>143 cm</strong></span>
       <span>箱體外緣到側牆 <strong>43–45 cm</strong></span>
-      <span>耳位左右置中</span>
+      <span>坐姿耳高 <strong>113 cm</strong></span>
+      <span>高音單體中心離地 <strong>112.5 cm</strong></span>
     </div>
     <div class="verbtns">
       <span class="grp">Mode</span>
@@ -187,7 +188,7 @@ body.stage-full{overflow:hidden}
 
   <section class="section" id="plans">
     <div class="section-head"><span class="section-num">02</span><h2 class="section-title">2D Top-Down Plans</h2><span class="section-cjk">平 面 圖</span></div>
-    <p style="margin-bottom:1.1rem;font-size:.9rem">以下為舊版配置圖，圖內 154 cm 是先前的提案。現場確認的耳位 C 距東牆 145 cm，請以更新後的 <a href="#viewer">3D 模型</a> 為準。</p>
+    <p style="margin-bottom:1.1rem;font-size:.9rem">以下為舊版配置圖，圖內 154 cm 和後排間距 86 cm 是先前的提案。後排位置不動時，新間距為 97 cm。現場確認的耳位 C 距東牆 143 cm，請以更新後的 <a href="#viewer">3D 模型</a> 為準。</p>
     <div class="plans">
       <figure><a href="img/studio-2d-optionV1.png" target="_blank" rel="noopener"><img src="img/studio-2d-optionV1.png" alt="Mixing plan, no StudioTraps"></a><figcaption>Mix · 舊版平面圖</figcaption></figure>
       <figure><a href="img/studio-2d-optionV1T4.png" target="_blank" rel="noopener"><img src="img/studio-2d-optionV1T4.png" alt="Mixing plan with 4 StudioTraps"></a><figcaption>Mix + 4 StudioTraps · 舊版</figcaption></figure>
@@ -210,7 +211,7 @@ body.stage-full{overflow:hidden}
 
   <section class="section prose" id="acoustics">
     <div class="section-head"><span class="section-num">04</span><h2 class="section-title">Acoustics &amp; Tracking</h2><span class="section-cjk">聲 學 ／ 收 音</span></div>
-    <p><b>Mix · D 版提案。</b>耳位 C 距東牆 145 cm。依 350 cm 的模型室長換算，距西牆 205 cm。喇叭中心到側牆 75 cm 與圖中高度皆為配置假設。</p>
+    <p><b>Mix · D 版提案。</b>耳位 C 距東牆 143 cm。依 350 cm 的模型室長換算，距西牆 207 cm。耳位左右置中，距兩側牆各 145 cm。D 版的喇叭中心距側牆 75 cm 為提案值。</p>
     <p><b>Panels.</b> 70&nbsp;Hz Range Limiters across the front corners: 120 + 120&nbsp;cm NE, 120 + 90&nbsp;cm SE (beam 211–240&nbsp;cm); 4 ceiling panels over the seat. SW corner above the cabinet left empty: only 25&nbsp;cm clear.</p>
     <p><b>Rec.</b> Seated. Mic 20&nbsp;cm off the centre line (GIK: avoid bass peaks and nulls); 2 ceiling panels above (GIK). The mic faces the west wall, so 2 Full Range panels hang there behind the singer, 90–210&nbsp;cm (the stand’s 244 + 1 FlexRange 70); no stand needed. Spot sits 25&nbsp;cm further east so the chair clears the bed.</p>
     <p><b>StudioTraps.</b> REC with 6 = ASC QSF Mini: mic in the middle, singer at the open end. Mix spots and 4-trap sets are my adaptation; ASC names none.</p>
@@ -418,10 +419,10 @@ function clearRoot(){ while(root.children.length) root.remove(root.children[0]);
 
 // monitor: Barefoot Footprint 03 - true 3-way: wide Footprint-Gray cabinet 33.7x22.9x23.5,
 // silver sub-baffle (ring tweeter above 3.5in mid) beside the 6.5in woofer; user's pair has the silver baffles OUTBOARD. Mirrored via flip.
-function monitor(x,z,head,flip=1){ // Barefoot Footprint03 (337 W x 229 H x 235 D mm) on a Sound Anchors Footprint stand (38", 12x8" top, 14x14" H-base)
+function monitor(x,z,head,flip=1){ // Barefoot Footprint03 (337 W x 229 H x 235 D mm) on a Sound Anchors Footprint stand (38", nominal 12x8" top, 14x14" H-base)
   const ang=Math.atan2(head.x-x, head.z-z); // face the head
   const g=new THREE.Group();
-  const W=0.337,HH=0.229,DD=0.235,SH=0.965,yC=SH+0.012+HH/2;
+  const W=0.337,HH=0.229,DD=0.235,yC=TWEETER_CM/100-0.052,SH=yC-0.012-HH/2;
   const grey=new THREE.MeshStandardMaterial({color:0x34363a,roughness:.9});
   const dark=new THREE.MeshStandardMaterial({color:0x111214,roughness:.55});
   const rubber=new THREE.MeshStandardMaterial({color:0x1b1c1e,roughness:.8});
@@ -649,7 +650,7 @@ function aeronChair(cx,cz,faceAngle){ // Herman Miller Aeron (size B) with arms;
 function listener(head,face,lab='seat'){
   const a=Math.atan2(face.x,face.z);             // face the monitors
   aeronChair(head.x-face.x*0.05,head.z-face.z*0.05,a);
-  label(lab,head.x,1.06,head.z,0.42,'#c0683b');
+  label(lab,head.x,head.y,head.z,0.42,'#c0683b');
 }
 function bed(x0,z0,w,d){
   box(w,0.30,d,x0+w/2,0.27,z0+d/2,COL.bed,{rough:.95});
@@ -722,7 +723,7 @@ function cornerTrap(cx,cz,y=1.0,h=1.8){
 function firingTriangle(m1,m2,head){
   const mat=new THREE.LineDashedMaterial({color:COL.tri,dashSize:0.08,gapSize:0.06,transparent:true,opacity:.8});
   [[m1,head],[m2,head],[m1,m2]].forEach(([a,b])=>{
-    const g=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(a.x,1.18,a.z),new THREE.Vector3(b.x,1.18,b.z)]);
+    const g=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(a.x,a.y??TWEETER_CM/100,a.z),new THREE.Vector3(b.x,b.y??TWEETER_CM/100,b.z)]);
     const l=new THREE.Line(g,mat);l.computeLineDistances();root.add(l);});
 }
 // ENTER arrow (bed colour) coming through the door, pointing into room (+z)
@@ -820,8 +821,8 @@ function reflectionFilter(x,z,dx,dz,y=1.46){
 
 /* ---------- Option D (recommended GIK + ASC positions), 2 modes x StudioTraps on/off ---------- */
 // Coordinates in metres from west and south. The camera mirrors x, the model does not.
-const EAR_EAST_CM=145, EDGE_CM=[43,45];
-const D={head:{x:RL-EAR_EAST_CM/100,z:RW/2}, m1:{x:3.267,z:0.75}, m2:{x:3.267,z:RW-0.75}, // D proposal, cabinet centres
+const EAR_EAST_CM=143, EAR_HEIGHT_CM=113, TWEETER_CM=112.5, EDGE_CM=[43,45];
+const D={head:{x:RL-EAR_EAST_CM/100,y:EAR_HEIGHT_CM/100,z:RW/2}, m1:{x:3.267,z:0.75}, m2:{x:3.267,z:RW-0.75}, // D proposal, cabinet centres
   mic:{x:1.70,z:RW/2+0.20}, singer:{x:1.33,z:RW/2+0.20},   // 20 cm north of the width centre-line; 25 cm east of the old spot so the seated Aeron clears the sofa bed (edge x 0.85)
   trapsMix:[[2.62,2.42,-1,0],[2.62,0.30,-1,0],[1.10,1.00,-1,0],[1.10,1.30,-1,0],[1.10,1.60,-1,0],[1.10,1.90,-1,0]],
   trapsRec:[[2.11,1.83],[2.11,1.47],[1.84,2.08],[1.84,1.22],[1.47,2.04],[1.47,1.26]]};
@@ -848,7 +849,7 @@ function listeningSeat(a,b){
   firingTriangle(a,b,D.head);
   const mat=new THREE.LineBasicMaterial({color:0xc0683b});
   const line=(x,z,X,Z)=>root.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([
-    new THREE.Vector3(x,1.18,z),new THREE.Vector3(X,1.18,Z)]),mat));
+    new THREE.Vector3(x,D.head.y,z),new THREE.Vector3(X,D.head.y,Z)]),mat));
   line(D.head.x,D.head.z,RL,D.head.z);
   [D.head.x,RL].forEach(x=>line(x,D.head.z-.05,x,D.head.z+.05));
 }
@@ -891,6 +892,7 @@ const rearRowCm=Math.round((D.head.x-D.trapsMix[2][0])*100);
 const NOTES={
 field0:`<span class="tag">FIELD · 耳位與喇叭</span>
 <div class="fix">耳位 C 距東牆 <b>${EAR_EAST_CM} cm</b>，左右置中。</div>
+<div class="fix">坐姿耳高 <b>${EAR_HEIGHT_CM} cm</b>，高音單體中心比耳位低 <b>${EAR_HEIGHT_CM-TWEETER_CM} cm</b>。</div>
 <div class="fix">左右喇叭最靠近側牆的箱體外緣，離牆各 <b>${EDGE_CM.join('–')} cm</b>。</div>
 <div class="fix warn">以 44 cm 示意，喇叭前後位置沿用 D 版，朝向耳位。此圖省略聲學處理。</div>`,
 mix0:`<span class="tag">MIX · D 版配置提案</span>
@@ -982,8 +984,8 @@ document.getElementById('povBtn').addEventListener('click',()=>{
   topView=false; document.getElementById('topBtn').textContent='Top view';
   stageEl.dataset.pov='yes';
   if(state.mode!=='rec'){
-    // Fixed model eye height. Only the horizontal ear coordinates were measured.
-    target.set(RL-D.m1.x,1.12,D.head.z); radius=D.m1.x-D.head.x; phi=Math.PI/2; theta=Math.PI/2;
+    // Camera origin is the measured ear position C after the horizontal mirror.
+    target.set(RL-D.m1.x,D.head.y,D.head.z); radius=D.m1.x-D.head.x; phi=Math.PI/2; theta=Math.PI/2;
   }
   else { target.set(RL-D.singer.x,1.05,D.singer.z); radius=1.94; phi=1.03; theta=-1.0; }
   applyCam();});
