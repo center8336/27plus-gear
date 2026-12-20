@@ -94,6 +94,15 @@ body.stage-full{overflow:hidden}
 @media(max-width:860px){.viewer{flex-direction:column}.viewer-notes{order:0;flex:auto;width:100%;max-height:none}#stage{width:100%;height:clamp(380px,58vh,560px)}}
 @media(max-width:720px){#legend{font-size:9.5px}#hint{font-size:9.5px;bottom:8px;right:8px;padding:5px 8px}
   .tools{flex-direction:row;flex-wrap:wrap;justify-content:flex-end;left:8px;right:8px;top:8px;gap:4px}.tools .toolbtn{font-size:.58rem;padding:4px 7px;letter-spacing:.03em}}
+.measure-line{display:flex;align-items:baseline;gap:.4rem 1.6rem;flex-wrap:wrap;margin:0 0 1.2rem;color:var(--graphite);font-size:.86rem}
+.measure-line strong{font-family:var(--font-mono);color:var(--signal-dim);font-size:1.04rem}
+#trapControls:not([hidden]){display:contents}
+#viewer,#plans,#acoustics,#references{scroll-margin-top:5.5rem}
+#plans .plans img{cursor:zoom-in}
+#plans .plans a{display:block}
+#plans .plans a:focus-visible{outline-offset:-3px}
+#side .fix{line-height:1.65}
+@media(max-width:720px){.measure-line{display:grid;gap:.1rem}.verbtns .grp{margin-left:0}.verbtns{row-gap:.55rem}}
 /* ---- plans + prose ---- */
 .plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:1rem}
 .plans figure{margin:0;background:var(--bg-card);border:1px solid var(--border-light);border-radius:var(--radius-lg);overflow:hidden}
@@ -145,12 +154,17 @@ body.stage-full{overflow:hidden}
 <main class="wrap">
   <section class="section" id="viewer">
     <div class="section-head"><span class="section-num">01</span><h2 class="section-title">Interactive 3D</h2><span class="section-cjk">立 體 預 覽</span></div>
+    <div class="measure-line" aria-label="實測基準">
+      <span>耳位 C 到東牆 <strong>145 cm</strong></span>
+      <span>箱體外緣到側牆 <strong>43–45 cm</strong></span>
+      <span>耳位左右置中</span>
+    </div>
     <div class="verbtns">
       <span class="grp">Mode</span>
-      <button data-mode="mix" class="active">混音 Mix</button><button data-mode="rec">錄音 Rec</button>
-      <span class="grp">StudioTrap</span>
-      <button data-traps="0" class="active">不加 Off</button><button data-traps="4">4 支</button><button data-traps="6">6 支</button>
-      <span class="keys">keys: M = mix/rec · T or 0/4/6 = traps</span>
+      <button data-mode="field" class="active">實測示意</button><button data-mode="mix">混音 Mix</button><button data-mode="rec">錄音 Rec</button>
+      <span id="trapControls" hidden><span class="grp">StudioTrap</span>
+      <button data-traps="0" class="active">不加 Off</button><button data-traps="4">4 支</button><button data-traps="6">6 支</button></span>
+      <span class="keys">F = field · M = mix/rec · T = traps</span>
     </div>
     <div class="viewer">
       <div id="stage">
@@ -165,7 +179,7 @@ body.stage-full{overflow:hidden}
         <div id="hint">drag = orbit · wheel = zoom · right-drag = pan</div>
       </div>
       <aside class="viewer-notes">
-        <div id="side"></div>
+        <div id="side" aria-live="polite"></div>
         <div id="legend"></div>
       </aside>
     </div>
@@ -173,19 +187,20 @@ body.stage-full{overflow:hidden}
 
   <section class="section" id="plans">
     <div class="section-head"><span class="section-num">02</span><h2 class="section-title">2D Top-Down Plans</h2><span class="section-cjk">平 面 圖</span></div>
+    <p style="margin-bottom:1.1rem;font-size:.9rem">以下為舊版配置圖，圖內 154 cm 是先前的提案。現場確認的耳位 C 距東牆 145 cm，請以更新後的 <a href="#viewer">3D 模型</a> 為準。</p>
     <div class="plans">
-      <figure><img src="img/studio-2d-optionV1.png" alt="Mixing plan, no StudioTraps"><figcaption>Mix — no StudioTraps (recommended positions)</figcaption></figure>
-      <figure><img src="img/studio-2d-optionV1T4.png" alt="Mixing plan with 4 StudioTraps"><figcaption>Mix + 4 StudioTraps</figcaption></figure>
-      <figure><img src="img/studio-2d-optionV1T.png" alt="Mixing plan with 6 StudioTraps"><figcaption>Mix + 6 StudioTraps</figcaption></figure>
-      <figure><img src="img/studio-2d-optionR.png" alt="Recording plan, no StudioTraps"><figcaption>Rec — no StudioTraps, mid-room</figcaption></figure>
-      <figure><img src="img/studio-2d-optionRT4.png" alt="Recording plan with 4 StudioTraps"><figcaption>Rec + 4 StudioTraps (half QSF)</figcaption></figure>
-      <figure><img src="img/studio-2d-optionRT.png" alt="Recording plan with a 6-StudioTrap QuickSoundField Mini"><figcaption>Rec + 6 StudioTraps (QSF Mini)</figcaption></figure>
+      <figure><a href="img/studio-2d-optionV1.png" target="_blank" rel="noopener"><img src="img/studio-2d-optionV1.png" alt="Mixing plan, no StudioTraps"></a><figcaption>Mix · 舊版平面圖</figcaption></figure>
+      <figure><a href="img/studio-2d-optionV1T4.png" target="_blank" rel="noopener"><img src="img/studio-2d-optionV1T4.png" alt="Mixing plan with 4 StudioTraps"></a><figcaption>Mix + 4 StudioTraps · 舊版</figcaption></figure>
+      <figure><a href="img/studio-2d-optionV1T.png" target="_blank" rel="noopener"><img src="img/studio-2d-optionV1T.png" alt="Mixing plan with 6 StudioTraps"></a><figcaption>Mix + 6 StudioTraps · 舊版</figcaption></figure>
+      <figure><a href="img/studio-2d-optionR.png" target="_blank" rel="noopener"><img src="img/studio-2d-optionR.png" alt="Recording plan, no StudioTraps"></a><figcaption>Rec — no StudioTraps, mid-room</figcaption></figure>
+      <figure><a href="img/studio-2d-optionRT4.png" target="_blank" rel="noopener"><img src="img/studio-2d-optionRT4.png" alt="Recording plan with 4 StudioTraps"></a><figcaption>Rec + 4 StudioTraps (half QSF)</figcaption></figure>
+      <figure><a href="img/studio-2d-optionRT.png" target="_blank" rel="noopener"><img src="img/studio-2d-optionRT.png" alt="Recording plan with a 6-StudioTrap QuickSoundField Mini"></a><figcaption>Rec + 6 StudioTraps (QSF Mini)</figcaption></figure>
     </div>
   </section>
 
   <section class="section" id="modes">
     <div class="section-head"><span class="section-num">03</span><h2 class="section-title">Room Modes (amroc)</h2><span class="section-cjk">房 間 模 態</span></div>
-    <p class="prose">amcoustics amroc, 350 × 290 × 270&nbsp;cm. Red / blue = opposite-phase high pressure, grey = zero pressure. Every corner is high pressure for every mode, which is why bass traps go there. Bonello fails (80→100&nbsp;Hz band); Schroeder ≈ 209&nbsp;Hz at RT60 0.3&nbsp;s.</p>
+    <p class="prose">房間模型 350 × 290 × 270&nbsp;cm，樑下 240&nbsp;cm。以下為 amroc 模擬。 Red / blue = opposite-phase high pressure, grey = zero pressure. Every corner is high pressure for every mode, which is why bass traps go there. Bonello fails (80→100&nbsp;Hz band); Schroeder ≈ 209&nbsp;Hz at RT60 0.3&nbsp;s.</p>
     <div class="plans">
       <figure><img src="img/amroc-mode-49hz.jpg" alt="amroc 49 Hz length mode"><figcaption>49&nbsp;Hz · length (1-0-0)</figcaption></figure>
       <figure><img src="img/amroc-mode-59hz.jpg" alt="amroc 59 Hz width mode"><figcaption>59&nbsp;Hz · width (0-1-0)</figcaption></figure>
@@ -195,7 +210,8 @@ body.stage-full{overflow:hidden}
 
   <section class="section prose" id="acoustics">
     <div class="section-head"><span class="section-num">04</span><h2 class="section-title">Acoustics &amp; Tracking</h2><span class="section-cjk">聲 學 ／ 收 音</span></div>
-    <p><b>Mix.</b> Unequal wall / side / floor distances (34 / 75 / ~110&nbsp;cm), as GIK advises. 70&nbsp;Hz Range Limiters across the front corners: 120 + 120&nbsp;cm NE, 120 + 90&nbsp;cm SE (beam 211–240&nbsp;cm); 4 ceiling panels over the seat. SW corner above the cabinet left empty: only 25&nbsp;cm clear.</p>
+    <p><b>Mix · D 版提案。</b>耳位 C 距東牆 145 cm。依 350 cm 的模型室長換算，距西牆 205 cm。喇叭中心到側牆 75 cm 與圖中高度皆為配置假設。</p>
+    <p><b>Panels.</b> 70&nbsp;Hz Range Limiters across the front corners: 120 + 120&nbsp;cm NE, 120 + 90&nbsp;cm SE (beam 211–240&nbsp;cm); 4 ceiling panels over the seat. SW corner above the cabinet left empty: only 25&nbsp;cm clear.</p>
     <p><b>Rec.</b> Seated. Mic 20&nbsp;cm off the centre line (GIK: avoid bass peaks and nulls); 2 ceiling panels above (GIK). The mic faces the west wall, so 2 Full Range panels hang there behind the singer, 90–210&nbsp;cm (the stand’s 244 + 1 FlexRange 70); no stand needed. Spot sits 25&nbsp;cm further east so the chair clears the bed.</p>
     <p><b>StudioTraps.</b> REC with 6 = ASC QSF Mini: mic in the middle, singer at the open end. Mix spots and 4-trap sets are my adaptation; ASC names none.</p>
   </section>
@@ -217,7 +233,7 @@ body.stage-full{overflow:hidden}
 </main>
 
 <footer class="site-foot">
-  <p>27+ Home Studio · <a href="equipment.html">Gear List</a> · drag to orbit the 3D; switch Mix/Rec and 0/4/6 StudioTraps with the buttons (or M, T, 0/4/6).</p>
+  <p>27+ Home Studio · <a href="equipment.html">Gear List</a> · drag to orbit the 3D; F = field · M = mix/rec · T = StudioTraps.</p>
 </footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -245,6 +261,7 @@ const COL = {
 };
 
 /* ---------- scene / renderer ---------- */
+const stageEl=document.getElementById('stage');
 const canvas=document.getElementById('c');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
@@ -259,7 +276,13 @@ const fill=new THREE.DirectionalLight(0xffffff,0.30); fill.position.set(-3,4,-2)
 /* ---------- minimal orbit controls ---------- */
 const target=new THREE.Vector3(RL/2,0.9,RW/2);
 let radius=6.4, theta=1.9, phi=0.62;   // default: from above the sofa (west), looking at the desk + monitors; north/window on the left
+function adjustFov(){
+  const seat=stageEl.dataset.pov==='yes' && state.mode!=='rec';
+  camera.fov=seat ? 360/Math.PI*Math.atan(1.04/Math.max(.55,camera.aspect)) : 45;
+  camera.updateProjectionMatrix();
+}
 function applyCam(){
+  adjustFov();
   camera.position.set(
     target.x+radius*Math.sin(phi)*Math.sin(theta),
     target.y+radius*Math.cos(phi),
@@ -313,7 +336,7 @@ function label(text,x,y,z,scale=0.5,fg='#141416',bg='rgba(255,255,255,.82)'){
   const cv=document.createElement('canvas');cv.width=256;cv.height=64;const g=cv.getContext('2d');
   g.fillStyle=bg;roundRect(g,2,8,252,48,10);g.fill();
   g.fillStyle=fg;g.font='bold 30px "Space Mono",monospace';g.textAlign='center';g.textBaseline='middle';
-  g.fillText(text,128,33);
+  g.fillText(text,128,33,242);
   const tex=new THREE.CanvasTexture(cv);tex.anisotropy=4;
   const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false}));
   sp.position.set(x,y,z);sp.scale.set(-scale*2,scale*0.5,1);root.add(sp);return sp;  // x negated to cancel the scene's X-mirror (keeps label text readable)
@@ -796,10 +819,39 @@ function reflectionFilter(x,z,dx,dz,y=1.46){
 }
 
 /* ---------- Option D (recommended GIK + ASC positions), 2 modes x StudioTraps on/off ---------- */
-const D={head:{x:1.96,z:RW/2}, m1:{x:3.267,z:0.75}, m2:{x:3.267,z:2.15},   // 75 cm off side walls; rear corner 5 cm off the wall (toe-in incl.)
+// Coordinates in metres from west and south. The camera mirrors x, the model does not.
+const EAR_EAST_CM=145, EDGE_CM=[43,45];
+const D={head:{x:RL-EAR_EAST_CM/100,z:RW/2}, m1:{x:3.267,z:0.75}, m2:{x:3.267,z:RW-0.75}, // D proposal, cabinet centres
   mic:{x:1.70,z:RW/2+0.20}, singer:{x:1.33,z:RW/2+0.20},   // 20 cm north of the width centre-line; 25 cm east of the old spot so the seated Aeron clears the sofa bed (edge x 0.85)
   trapsMix:[[2.62,2.42,-1,0],[2.62,0.30,-1,0],[1.10,1.00,-1,0],[1.10,1.30,-1,0],[1.10,1.60,-1,0],[1.10,1.90,-1,0]],
   trapsRec:[[2.11,1.83],[2.11,1.47],[1.84,2.08],[1.84,1.22],[1.47,2.04],[1.47,1.26]]};
+// Measured outer edge, not cabinet centre. The depth and aim are illustrative.
+function fieldPair(){
+  const x=D.m1.x, edge=(EDGE_CM[0]+EDGE_CM[1])/200;
+  let z=edge+0.17;
+  for(let i=0;i<10;i++){
+    const toe=Math.atan2(D.head.z-z,x-D.head.x);
+    z=edge+(0.337*Math.cos(toe)+0.235*Math.sin(toe))/2;
+  }
+  return [{x,z},{x,z:RW-z}];
+}
+function fieldBuild(){
+  const [a,b]=fieldPair();
+  monitor(a.x,a.z,D.head,1); monitor(b.x,b.z,D.head,-1);
+  desk(2.69,RW/2,1.02,1.37);
+  bed(0.02,1.075,0.83,1.805); cabinet(0.02,0.02,0.40,0.90);
+  coatStand(2.25,2.70,'x'); enterArrow();
+  listeningSeat(a,b);
+}
+function listeningSeat(a,b){
+  listener(D.head,{x:1,z:0},'C · '+EAR_EAST_CM+' cm');
+  firingTriangle(a,b,D.head);
+  const mat=new THREE.LineBasicMaterial({color:0xc0683b});
+  const line=(x,z,X,Z)=>root.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([
+    new THREE.Vector3(x,1.18,z),new THREE.Vector3(X,1.18,Z)]),mat));
+  line(D.head.x,D.head.z,RL,D.head.z);
+  [D.head.x,RL].forEach(x=>line(x,D.head.z-.05,x,D.head.z+.05));
+}
 function dRoom(){
   monitor(D.m1.x,D.m1.z,D.head,1); monitor(D.m2.x,D.m2.z,D.head,-1);
   desk(2.69,RW/2,1.02,1.37);                                               // back edge 30 cm off the east wall
@@ -818,13 +870,14 @@ function dRoom(){
 // 4-trap subsets (ASC names no 4-trap setup): MIX keeps both side-wall intersection traps + the two rear traps straight
 // behind the head; REC keeps the closed end of the QSF ring (behind + beside the mic) and drops the pair at the singer's opening.
 D.trapsMix4=[0,1,3,4].map(i=>D.trapsMix[i]); D.trapsRec4=D.trapsRec.slice(0,4);
-function mixBuild(traps){ dRoom(); listener(D.head,{x:1,z:0},'seat 154 cm'); firingTriangle(D.m1,D.m2,D.head);
+function mixBuild(traps){ dRoom(); listeningSeat(D.m1,D.m2);
   traps.forEach(([x,z,rx,rz])=>studioTrap(x,z,rx,rz)); }
 function recBuild(traps){ dRoom(); aeronChair(D.singer.x-0.12,D.singer.z,Math.PI/2);   // user records seated (2026-12-18): Aeron at the vocal spot, facing east
   if(!traps.length) reflectionFilter(D.mic.x,D.mic.z,1,0,1.15);               // no stand panel: the north-wall bounce is already ~22 dB down (distance + cardioid side)
   traps.forEach(([x,z])=>studioTrap(x,z,D.mic.x-x,D.mic.z-z));          // reflectors face the mic = live; turn outward = dry
   mic(D.mic.x,D.mic.z,-1,0,1.15); seatedSinger(D.singer.x,D.singer.z,1,0); }
 const LAYOUTS={
+field0:{build:fieldBuild},
 mix0:{build(){ mixBuild([]); }},
 mix4:{build(){ mixBuild(D.trapsMix4); }},
 mix6:{build(){ mixBuild(D.trapsMix); }},
@@ -834,16 +887,19 @@ rec6:{build(){ recBuild(D.trapsRec); }},
 };
 
 /* ---------- side-panel copy ---------- */
+const rearRowCm=Math.round((D.head.x-D.trapsMix[2][0])*100);
 const NOTES={
-mix0:`<span class="tag">MIX · no StudioTraps</span>
-<div class="fix">Baffles <b>34 cm</b> off the wall, centres <b>75 cm</b> off the sides, ear <b>154 cm</b> out.</div>
-<div class="fix warn">~44 Hz rear-wall bounce: bass traps only.</div>`,
-mix4:`<span class="tag">MIX · + 4 StudioTraps</span>
-<div class="fix">2 side + 2 behind the head.</div>
-<div class="fix warn">My subset; ASC names none.</div>`,
-mix6:`<span class="tag">MIX · + 6 StudioTraps</span>
-<div class="fix">2 side + 4 in a row <b>86 cm</b> behind you, reflectors to the walls.</div>
-<div class="fix warn">My adaptation; ASC names no spots.</div>`,
+field0:`<span class="tag">FIELD · 耳位與喇叭</span>
+<div class="fix">耳位 C 距東牆 <b>${EAR_EAST_CM} cm</b>，左右置中。</div>
+<div class="fix">左右喇叭最靠近側牆的箱體外緣，離牆各 <b>${EDGE_CM.join('–')} cm</b>。</div>
+<div class="fix warn">以 44 cm 示意，喇叭前後位置沿用 D 版，朝向耳位。此圖省略聲學處理。</div>`,
+mix0:`<span class="tag">MIX · D 版配置提案</span>
+<div class="fix">耳位 C 距東牆 <b>${EAR_EAST_CM} cm</b>，喇叭中心距側牆各 <b>75 cm</b>。</div>
+<div class="fix warn">此處標示箱體中心。切換「實測示意」可查看現場外緣距離。</div>`,
+mix4:`<span class="tag">MIX · D 版 + 4 StudioTraps</span>
+<div class="fix">兩側各 1 支，另外 2 支在耳位 C 後方 <b>${rearRowCm} cm</b>。</div>`,
+mix6:`<span class="tag">MIX · D 版 + 6 StudioTraps</span>
+<div class="fix">兩側各 1 支，另外 4 支在耳位 C 後方 <b>${rearRowCm} cm</b> 排成一列，反射面朝牆。</div>`,
 rec0:`<span class="tag">REC · no StudioTraps</span>
 <div class="fix">Seated, <b>37 cm</b> from the mic, facing the desk.</div>
 <div class="fix">West wall behind you: <b>your 244 + 1 GIK 70 Hz</b>, 90–210 cm. No stand needed.</div>
@@ -856,17 +912,31 @@ rec6:`<span class="tag">REC · + 6 StudioTraps</span>
 };
 
 /* ---------- render: two switches (mode x StudioTraps) ---------- */
-const state={mode:'mix',traps:0};
+const state={mode:'field',traps:0};
 function show(){
-  const k=state.mode+state.traps;
+  const field=state.mode==='field';
+  const k=state.mode+(field?0:state.traps);
+  document.getElementById('trapControls').hidden=field;
+
   clearRoot(); LAYOUTS[k].build();
+  if(stageEl.dataset.pov==='yes') resetCamera();
+  applyCam();
   document.getElementById('side').innerHTML=NOTES[k];
   document.querySelectorAll('.verbtns [data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===state.mode));
   document.querySelectorAll('.verbtns [data-traps]').forEach(b=>b.classList.toggle('active',+b.dataset.traps===state.traps));
-  const pb=document.getElementById('povBtn'); if(pb) pb.textContent=state.mode==='mix'?'Seat view':'Mic view';
+  const pb=document.getElementById('povBtn'); if(pb) pb.textContent=state.mode==='rec'?'Mic view':'Seat view';
   renderLegend();
+  document.querySelectorAll('.verbtns button').forEach(b=>b.setAttribute('aria-pressed',String(b.classList.contains('active'))));
 }
 function renderLegend(){
+  if(state.mode==='field'){
+    document.getElementById('legend').innerHTML=`
+    <div class="row"><span class="sw" style="background:#c0683b"></span>耳位 C 到東牆 · East wall</div>
+    <div class="row"><span class="sw" style="background:#16181c"></span>Barefoot Footprint 03</div>
+    <div class="row"><span class="sw" style="background:#4a2e20"></span>混音桌 · Desk</div>
+    <div class="row"><span class="sw" style="background:#2f6f86"></span>沙發床與入口 · Sofa bed / entry</div>`;
+    return;
+  }
   document.getElementById('legend').innerHTML=`
    <div class="row"><span class="sw" style="background:#6667AB"></span>GIK panel (ceiling ones see-through) · StudioTrap</div>
    <div class="row"><span class="sw" style="background:#4d4e8f"></span>GIK 70 Hz Range Limiter, 2 per front corner</div>
@@ -883,6 +953,8 @@ document.querySelectorAll('.verbtns [data-traps]').forEach(b=>b.addEventListener
 document.addEventListener('keydown',e=>{
   if(e.target.closest&&e.target.closest('input,textarea'))return;
   const k=e.key.toLowerCase();
+  if(k==='f'){state.mode='field';show();return;}
+  if(state.mode==='field'&&['t','0','4','6'].includes(k))state.mode='mix';
   if(k==='m'){state.mode=state.mode==='mix'?'rec':'mix';show();}
   else if(k==='t'){state.traps={0:4,4:6,6:0}[state.traps];show();}
   else if(k==='0'||k==='4'||k==='6'){state.traps=+k;show();}
@@ -894,19 +966,25 @@ document.getElementById('ceilBtn').addEventListener('click',e=>{
   const m=ceilMesh();m.visible=!m.visible;e.target.textContent='Ceiling: '+(m.visible?'on':'off');});
 let topView=false;
 document.getElementById('topBtn').addEventListener('click',e=>{
-  topView=!topView;
+  stageEl.dataset.pov='';topView=!topView;
   if(topView){phi=0.16;theta=3.14159;radius=6.0;e.target.textContent='3D view';}   // top-down from the south → north up, east right (matches 2D)
   else{phi=0.62;theta=1.9;radius=6.4;e.target.textContent='Top view';}
   target.set(RL/2,0.9,RW/2);applyCam();});
-document.getElementById('resetBtn').addEventListener('click',()=>{
+function resetCamera(){
+  stageEl.dataset.pov='';
   phi=0.62;theta=1.9;radius=6.4;topView=false;
   document.getElementById('topBtn').textContent='Top view';
-  target.set(RL/2,0.9,RW/2);applyCam();});
+  target.set(RL/2,0.9,RW/2);applyCam();}
+document.getElementById('resetBtn').addEventListener('click',resetCamera);
 /* POV: MIX = from the listening seat toward the monitors; REC = from behind the mic toward the singer + west wall.
    World x is mirrored (x_world = RL - x_model). */
 document.getElementById('povBtn').addEventListener('click',()=>{
   topView=false; document.getElementById('topBtn').textContent='Top view';
-  if(state.mode==='mix'){ target.set(RL-D.m1.x,1.12,D.head.z); radius=1.75; phi=1.50; theta=Math.PI/2; }
+  stageEl.dataset.pov='yes';
+  if(state.mode!=='rec'){
+    // Fixed model eye height. Only the horizontal ear coordinates were measured.
+    target.set(RL-D.m1.x,1.12,D.head.z); radius=D.m1.x-D.head.x; phi=Math.PI/2; theta=Math.PI/2;
+  }
   else { target.set(RL-D.singer.x,1.05,D.singer.z); radius=1.94; phi=1.03; theta=-1.0; }
   applyCam();});
 const fullBtn=document.getElementById('fullBtn');
@@ -916,10 +994,10 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&stageEl.classList.c
 if(TOUCH) document.getElementById('hint').textContent='1 finger = orbit · 2 fingers = zoom / pan';
 
 /* ---------- loop ---------- */
-const stageEl=document.getElementById('stage');
+
 function resize(){const r=stageEl.getBoundingClientRect();
   const w=Math.max(1,r.width|0), h=Math.max(1,r.height|0);
-  renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+  renderer.setSize(w,h,false);camera.aspect=w/h;adjustFov();}
 window.addEventListener('resize',resize);
 if(window.ResizeObserver){new ResizeObserver(resize).observe(stageEl);}
 /* The 2D plans are north-up / east-right. North is mapped to +z, so a plain
