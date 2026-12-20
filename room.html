@@ -836,48 +836,57 @@ function fieldPair(){
   }
   return [{x,z},{x,z:RW-z}];
 }
-/* ---------- 現況 As-Is acoustic treatment (confirmed by 宗欣, 2026-12-20) ----------
+/* ---------- 現況 As-Is acoustic treatment (confirmed by 宗欣, 2026-12-20; colours + placement corrected from 宗欣's photos) ----------
    Drawn ONLY in 現況 As-Is（實測示意）. Mix / Rec keep the Planned D-version treatment in dRoom().
-   Front wall (east, x=RL): NE + SE corners 1 × GIK 244 Bass Trap each, 3 × 5 cm panels between them.
-   Side walls N/S, 1st reflection beside the desk: 2 × ~5 cm panels each (north window blind usually down).
-   Rear wall (west, x=0): SW corner, 1 × GIK 244 standing on the Nao cabinet top (145 cm);
-   4 × GIK Spot Panel 600 × 1200 × 50.8 mm, all on the west wall: 2 side by side above the sofa bed,
-   2 by the cabinet (1 above it, north of the 244; 1 beside it, between cabinet and bed).
-   Ceiling: untreated (Ceiling Cloud is Planned only).
-   Positions along the walls are estimated from the description / rear-wall photo; panel counts are confirmed. */
-const ASIS=0x1b2654, ASIS_EDGE=0x0d1430;
-function asisTrap244(cx,cz,y0){          // GIK 244 Bass Trap ~60 W × 120 H × 13.3 D cm, 45° across a vertical corner, standing from y0
+   Front wall (east, x=RL): NE + SE corners 1 × WHITE GIK 244 Bass Trap each; between them 3 × LIGHT GRAY 5 cm panels, flush side by side.
+   South wall (z=0), 1st reflection: 2 × light gray 5 cm panels, ~14 cm gap.
+   North wall (z=RW), 1st reflection: white roller blind pulled down over the window; 2 × light gray 5 cm panels in front of it, nearly touching.
+   Rear wall (west, x=0): SW corner on the Nao cabinet top (145 cm): 1 × white GIK 244 upright against the west wall,
+   with 2 × dark navy GIK Spot Panels stacked directly in front of it. Above the sofa bed: 2 × dark navy Spot Panels side by side, ~28 cm gap.
+   Ceiling: untreated (Ceiling Cloud is Planned only). */
+const ASIS_WHITE=0xeae8e1, ASIS_WHITE_EDGE=0xb8b4aa;     // white GIK 244 Bass Trap
+const ASIS_GRAY=0xb5b1aa,  ASIS_GRAY_EDGE=0x86827b;      // light gray 5 cm absorption panel
+const ASIS_NAVY=0x1b2654,  ASIS_NAVY_EDGE=0x0d1430;      // dark navy GIK Spot Panel
+const ASIS_BLIND=0xf2f1ec, ASIS_BLIND_EDGE=0xc8c6be;     // white north-window roller blind
+function asisTrap244(cx,cz,y0){          // white GIK 244 Bass Trap ~60 W × 120 H × 13.3 D cm, 45° across a vertical corner, standing from y0
   const sx=cx<RL/2?1:-1, sz=cz<RW/2?1:-1, d=0.133, fw=0.60;
   const off=(fw/2)/Math.SQRT2 + d/(2*Math.SQRT2);
   const x=cx+sx*off, z=cz+sz*off, ang=Math.atan2(sx,sz);
-  box(fw,1.20,d,x,y0+0.60,z,ASIS,{rough:.95,rotY:ang}); edge(fw,1.20,d,x,y0+0.60,z,ASIS_EDGE,ang);
+  box(fw,1.20,d,x,y0+0.60,z,ASIS_WHITE,{rough:.95,rotY:ang}); edge(fw,1.20,d,x,y0+0.60,z,ASIS_WHITE_EDGE,ang);
   return [x,z];
 }
-function asisPanel(x,y,z,axis,w=0.60,h=1.20,d=0.05){   // flat panel; axis 'x' = on east/west wall, 'z' = on north/south wall
+function asisPanel(x,y,z,axis,w,h,d,color,edgeColor){   // flat panel; axis 'x' = on east/west wall, 'z' = on north/south wall
   const dims = axis==='x' ? [d,h,w] : [w,h,d];
-  box(...dims,x,y,z,ASIS,{rough:.95}); edge(...dims,x,y,z,ASIS_EDGE);
+  box(...dims,x,y,z,color,{rough:.95}); edge(...dims,x,y,z,edgeColor);
 }
+const asisGray=(x,y,z,axis,w=0.60,h=1.20,d=0.05)=>asisPanel(x,y,z,axis,w,h,d,ASIS_GRAY,ASIS_GRAY_EDGE);
+const asisSpot=(x,y,z,w=0.60,h=1.20)=>asisPanel(x,y,z,'x',w,h,0.0508,ASIS_NAVY,ASIS_NAVY_EDGE);   // Spot Panel on the west wall
 function asIsTreatment(){
-  // front wall (east): corner 244s + 3 panels between
+  // front wall (east): white corner 244s + 3 light gray panels flush between them (0.60 each → 1.80 m, centred)
   const ne=asisTrap244(RL,RW,0), se=asisTrap244(RL,0,0);
-  [0.775,1.45,2.125].forEach(z=>asisPanel(RL-0.025,1.15,z,'x',0.60,1.20,0.05));
-  label('GIK 244',ne[0]-0.25,1.55,ne[1]-0.25,0.36,'#1b2654');
-  label('GIK 244',se[0]-0.25,1.55,se[1]+0.25,0.36,'#1b2654');
-  label('5 cm ×3',RL-0.12,2.05,RW/2,0.36,'#1b2654');
-  // desk sides: 1st reflection points, 2 panels each
-  [2.40,3.06].forEach(x=>{ asisPanel(x,1.15,RW-0.025,'z',0.60,1.20,0.05); asisPanel(x,1.15,0.025,'z',0.60,1.20,0.05); });
-  label('5 cm ×2 · 捲簾常拉下',2.73,2.05,RW-0.12,0.5,'#1b2654');
-  label('5 cm ×2',2.73,2.05,0.12,0.36,'#1b2654');
-  // rear wall (west): SW 244 on the cabinet top (cabinet 0.02–0.42 × 0.02–0.92, top 145 cm)
-  const sw=asisTrap244(0,0,1.45);
-  label('GIK 244 · 櫃頂',sw[0]+0.35,2.62,sw[1]+0.1,0.44,'#1b2654');
-  const SP=0.0508, wx=SP/2+0.002;
-  asisPanel(wx,2.05,0.90,'x',0.60,1.20,SP);                 // 櫃上: above the cabinet, north of the SW 244 (bottom ≈ cabinet top)
-  asisPanel(wx,0.78,1.12,'x',0.60,1.20,SP);                 // 櫃旁: beside the cabinet, between cabinet and bed (estimated)
-  [1.72,2.52].forEach(z=>asisPanel(wx,1.50,z,'x',0.60,1.20,SP));   // 床上方並排 2 片, gap 20 cm
-  label('SPOT · 櫃上',0.12,2.05,0.90,0.36,'#1b2654');
-  label('SPOT · 櫃旁',0.12,1.55,1.12,0.36,'#1b2654');
-  label('SPOT ×2 · 床上方',0.12,2.32,2.12,0.5,'#1b2654');
+  [0.85,1.45,2.05].forEach(z=>asisGray(RL-0.025,1.15,z,'x'));
+  label('GIK 244',ne[0]-0.25,1.55,ne[1]-0.25,0.36,'#5c5852');
+  label('GIK 244',se[0]-0.25,1.55,se[1]+0.25,0.36,'#5c5852');
+  label('5 cm ×3',RL-0.12,2.05,RW/2,0.36,'#5c5852');
+  // south wall (right of desk): 2 light gray panels, ~14 cm gap
+  [2.36,3.10].forEach(x=>asisGray(x,1.15,0.025,'z'));
+  label('5 cm ×2',2.73,2.05,0.12,0.36,'#5c5852');
+  // north wall (left of desk): white roller blind pulled down over the window (window 1.35–2.85 m, 0.90–2.00 m)
+  const bw=1.60, bh=1.42, bd=0.012, bx=2.10, by=0.86+bh/2, bz=RW-0.02-bd/2;
+  box(bw,bh,bd,bx,by,bz,ASIS_BLIND,{rough:.9}); edge(bw,bh,bd,bx,by,bz,ASIS_BLIND_EDGE);
+  // 2 light gray panels hanging in front of the blind, nearly touching (~2 cm gap)
+  const nz=RW-0.02-bd-0.025;
+  [2.42,3.04].forEach(x=>asisGray(x,1.15,nz,'z'));
+  label('5 cm ×2 · 白色捲簾',2.73,2.05,RW-0.14,0.5,'#5c5852');
+  // rear wall (west): SW corner, white 244 upright against the west wall on the cabinet top
+  // (cabinet 0.02–0.42 × 0.02–0.92, top 145 cm), 2 navy Spot Panels stacked in front of it. Top 1.45+1.20 = 2.65 < 2.70.
+  const cz=0.47, cy=1.45+0.60, TD=0.133, SP=0.0508;
+  asisPanel(TD/2,cy,cz,'x',0.60,1.20,TD,ASIS_WHITE,ASIS_WHITE_EDGE);          // white 244, back layer
+  asisSpot(TD+SP/2,cy,cz);                                                   // navy Spot #1
+  asisSpot(TD+SP+SP/2,cy,cz);                                                // navy Spot #2, room side
+  label('白色 244 ＋ 深藍 SPOT ×2 · 櫃頂',0.30,2.62,cz,0.62,'#1b2654');
+  [1.68,2.56].forEach(z=>asisSpot(SP/2+0.002,1.50,z));                        // 床上方並排 2 片, gap ~28 cm
+  label('深藍 SPOT ×2 · 床上方',0.12,2.32,2.12,0.5,'#1b2654');
 }
 function fieldBuild(){
   const [a,b]=fieldPair();
@@ -939,10 +948,10 @@ field0:`<span class="tag">現況 AS-IS · 實測示意</span>
 <div class="fix">坐姿耳高 <b>${EAR_HEIGHT_CM} cm</b>，高音單體中心比耳位低 <b>${EAR_HEIGHT_CM-TWEETER_CM} cm</b>。</div>
 <div class="fix">左右喇叭最靠近側牆的箱體外緣，離牆各 <b>${EDGE_CM.join('–')} cm</b>。</div>
 <div class="fix warn">以 44 cm 示意，喇叭前後位置沿用 D 版，朝向耳位。吸音板為<b>現況 As-Is</b>。</div>
-<div class="fix">前牆：NE／SE 角各 1 座 GIK 244，中間 3 片 5 cm 板。</div>
-<div class="fix">書桌兩側（北／南第一反射點）各 2 片約 5 cm 板；北窗捲簾常拉下。</div>
-<div class="fix">後牆：西南角櫃頂 1 座 GIK 244，4 片 GIK Spot Panel（60 × 120 × 5.08 cm），床上方並排 2 片、櫃上／櫃旁 2 片。</div>
-<div class="fix warn">天花板現況未處理。牆上位置依描述與後牆照片估計。按 M 切換規劃 Planned（混音／錄音）。</div>`,
+<div class="fix">前牆：NE／SE 角各 1 座<b>白色</b> GIK 244，中間 3 片<b>淺灰色</b> 5 cm 板並排貼齊。</div>
+<div class="fix">書桌兩側（北／南第一反射點）各 2 片<b>淺灰色</b>約 5 cm 板（南側間隔約 14 cm，北側幾乎貼齊）；北窗<b>白色</b>捲簾常拉下，北側 2 片掛在捲簾前方。</div>
+<div class="fix">後牆：西南角櫃頂：<b>白色</b> GIK 244 ＋ 2 片<b>深藍</b> Spot Panel 疊放；床上方：2 片<b>深藍</b> Spot Panel 並排（Spot Panel 60 × 120 × 5.08 cm，共 4 片）。</div>
+<div class="fix warn">天花板現況未處理。顏色與擺位依 2026-12-20 現場照片修正。按 M 切換規劃 Planned（混音／錄音）。</div>`,
 mix0:`<span class="tag">規劃 PLANNED · MIX · D 版配置提案</span>
 <div class="fix">耳位 C 距東牆 <b>${EAR_EAST_CM} cm</b>，喇叭中心距側牆各 <b>75 cm</b>。</div>
 <div class="fix warn">此處標示箱體中心。切換「實測示意」可查看現場外緣距離。</div>`,
@@ -985,8 +994,10 @@ function renderLegend(){
     <div class="row"><span class="sw" style="background:#16181c"></span>Barefoot Footprint 03</div>
     <div class="row"><span class="sw" style="background:#4a2e20"></span>混音桌 · Desk</div>
     <div class="row"><span class="sw" style="background:#2f6f86"></span>沙發床與入口 · Sofa bed / entry</div>
-    <div class="row"><span class="sw" style="background:#1b2654"></span>現況 As-Is：GIK 244 Bass Trap · 5 cm 吸音板 · GIK Spot Panel</div>
-    <div class="row"><span class="sw" style="background:#3a3430"></span>Nao cabinet（西南角櫃頂放 GIK 244）</div>`;
+    <div class="row"><span class="sw" style="background:#eae8e1"></span>白色：GIK 244 Bass Trap（前牆 NE／SE 兩角、後牆西南角櫃頂後層）＋北窗白色捲簾</div>
+    <div class="row"><span class="sw" style="background:#b5b1aa"></span>淺灰色：5 cm 吸音板（前牆中央 3 片、南北側牆各 2 片）</div>
+    <div class="row"><span class="sw" style="background:#1b2654"></span>深海軍藍：GIK Spot Panel × 4（後牆櫃頂疊放 2 片＋床上方並排 2 片）</div>
+    <div class="row"><span class="sw" style="background:#3a3430"></span>Nao cabinet（西南角櫃頂放白色 GIK 244＋2 片深藍 Spot）</div>`;
     return;
   }
   document.getElementById('legend').innerHTML=`
