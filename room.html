@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>27+ Home Studio · 貓宅錄音室 · 陳棉</title>
-<meta name="description" content="Interactive 3D layouts + 2D plans for the 27+ control / recording room — acoustics by the book, monitor + mic positions.">
+<meta name="description" content="Interactive 3D layouts for the 27+ control / recording room — acoustics by the book, monitor + mic positions.">
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&family=Noto+Sans+TC:wght@300;400;500;700&display=swap');
 :root{
@@ -97,12 +97,37 @@ body.stage-full{overflow:hidden}
 .measure-line{display:flex;align-items:baseline;gap:.4rem 1.6rem;flex-wrap:wrap;margin:0 0 1.2rem;color:var(--graphite);font-size:.86rem}
 .measure-line strong{font-family:var(--font-mono);color:var(--signal-dim);font-size:1.04rem}
 #trapControls:not([hidden]){display:contents}
-#viewer,#plans,#acoustics,#references{scroll-margin-top:5.5rem}
-#plans .plans img{cursor:zoom-in}
-#plans .plans a{display:block}
-#plans .plans a:focus-visible{outline-offset:-3px}
+#viewer,#modes,#acoustics,#references{scroll-margin-top:5.5rem}
 #side .fix{line-height:1.65}
 @media(max-width:720px){.measure-line{display:grid;gap:.1rem}.verbtns .grp{margin-left:0}.verbtns{row-gap:.55rem}}
+/* ---- 3D viewer UX v4: camera presets, fullscreen, mobile notes ---- */
+.presets{position:absolute;left:10px;right:10px;bottom:10px;z-index:5;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none}
+.presets .pbtn{pointer-events:auto;font-family:var(--font-mono);font-size:0.7rem;letter-spacing:.04em;cursor:pointer;border:1px solid var(--border-light);background:rgba(255,255,255,.92);color:var(--charcoal);padding:6px 11px;min-height:34px;border-radius:999px;transition:border-color .15s,background .15s;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.presets .pbtn:hover{border-color:var(--signal)}
+.presets .pbtn.active{background:var(--signal);color:#fff;border-color:var(--signal)}
+#stage.full,#stage.viewer-fs{position:fixed;inset:0;z-index:9999;width:100vw!important;height:100vh!important;height:100dvh!important;border-radius:0;border:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+body.stage-full{overflow:hidden;overscroll-behavior:none}
+#c{touch-action:none;-webkit-user-select:none;user-select:none}
+.notes-toggle{display:none}
+@media(max-width:820px){
+  .viewer{flex-direction:column}
+  .viewer-notes{order:0;flex:auto;width:100%;max-height:none}
+  #stage{width:100%;height:58vh;height:58dvh;min-height:380px}
+  #stage.full,#stage.viewer-fs{height:100dvh!important;min-height:0}
+  .presets{left:8px;right:8px;bottom:8px;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:2px}
+  .presets::-webkit-scrollbar{display:none}
+  .presets .pbtn{flex:0 0 auto;min-height:38px;font-size:0.72rem;padding:6px 12px}
+  .tools .toolbtn{min-height:36px}
+  .tools .legacy-view{display:none}
+  #hint{bottom:56px;left:8px;right:auto;pointer-events:none}
+  .notes-toggle{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:42px;padding:8px 14px;font-family:var(--font-mono);font-size:0.74rem;letter-spacing:.04em;color:var(--charcoal);background:#fff;border:1px solid var(--border-light);border-radius:10px;cursor:pointer}
+  .notes-toggle .chev{transition:transform .2s}
+  .notes-toggle[aria-expanded="true"] .chev{transform:rotate(180deg)}
+  .viewer-notes.collapsed #side,.viewer-notes.collapsed #legend{display:none}
+}
+@media(min-width:821px){.tools .legacy-view{display:none}}
+#hint{top:12px;left:12px;bottom:auto;right:auto;pointer-events:none}
+@media(max-width:820px){#hint{top:8px;left:8px;bottom:auto;right:auto}}
 /* ---- plans + prose ---- */
 .plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:1rem}
 .plans figure{margin:0;background:var(--bg-card);border:1px solid var(--border-light);border-radius:var(--radius-lg);overflow:hidden}
@@ -137,7 +162,6 @@ body.stage-full{overflow:hidden}
   <div class="nav-links" id="nav-links">
     <a href="equipment.html">Gear List</a>
     <a href="#viewer" class="here">3D Room</a>
-    <a href="#plans">2D Plans</a>
     <a href="#acoustics">Acoustics</a>
     <a href="#references">Refs</a>
   </div>
@@ -171,36 +195,33 @@ body.stage-full{overflow:hidden}
       <div id="stage">
         <canvas id="c"></canvas>
         <div class="tools">
-          <button class="toolbtn" id="ceilBtn">Ceiling: off</button>
-          <button class="toolbtn" id="topBtn">Top view</button>
-          <button class="toolbtn" id="povBtn">Seat view</button>
-          <button class="toolbtn" id="resetBtn">Reset view</button>
-          <button class="toolbtn" id="fullBtn">Full screen</button>
+          <button class="toolbtn" id="ceilBtn" aria-pressed="false">天花板：關</button>
+          <button class="toolbtn legacy-view" hidden id="topBtn">Top view</button>
+          <button class="toolbtn legacy-view" hidden id="povBtn">Seat view</button>
+          <button class="toolbtn legacy-view" hidden id="resetBtn">Reset view</button>
+          <button class="toolbtn" id="fullBtn" aria-pressed="false">全螢幕</button>
+        </div>
+        <div class="presets" id="presets" role="group" aria-label="視角 Camera presets">
+          <button type="button" class="pbtn active" data-preset="overview" aria-pressed="true">全景</button>
+          <button type="button" class="pbtn" data-preset="east" aria-pressed="false">前牆 東</button>
+          <button type="button" class="pbtn" data-preset="west" aria-pressed="false">後牆 西</button>
+          <button type="button" class="pbtn" data-preset="north" aria-pressed="false">北牆</button>
+          <button type="button" class="pbtn" data-preset="south" aria-pressed="false">南牆</button>
+          <button type="button" class="pbtn" data-preset="top" aria-pressed="false">俯視</button>
+          <button type="button" class="pbtn" data-preset="seat" aria-pressed="false">聽音位</button>
         </div>
         <div id="hint">drag = orbit · wheel = zoom · right-drag = pan</div>
       </div>
-      <aside class="viewer-notes">
+      <button type="button" class="notes-toggle" id="notesToggle" aria-expanded="false" aria-controls="viewerNotes"><span>說明與圖例</span><span class="chev" aria-hidden="true">▾</span></button>
+      <aside class="viewer-notes collapsed" id="viewerNotes">
         <div id="side" aria-live="polite"></div>
         <div id="legend"></div>
       </aside>
     </div>
   </section>
 
-  <section class="section" id="plans">
-    <div class="section-head"><span class="section-num">02</span><h2 class="section-title">2D Top-Down Plans</h2><span class="section-cjk">平 面 圖</span></div>
-    <p style="margin-bottom:1.1rem;font-size:.9rem">以下為舊版配置圖，圖內 154 cm 和後排間距 86 cm 是先前的提案。後排位置不動時，新間距為 97 cm。現場確認的耳位 C 距東牆 143 cm，請以更新後的 <a href="#viewer">3D 模型</a> 為準。</p>
-    <div class="plans">
-      <figure><a href="img/studio-2d-optionV1.png" target="_blank" rel="noopener"><img src="img/studio-2d-optionV1.png" alt="Mixing plan, no StudioTraps"></a><figcaption>Mix · 舊版平面圖</figcaption></figure>
-      <figure><a href="img/studio-2d-optionV1T4.png" target="_blank" rel="noopener"><img src="img/studio-2d-optionV1T4.png" alt="Mixing plan with 4 StudioTraps"></a><figcaption>Mix + 4 StudioTraps · 舊版</figcaption></figure>
-      <figure><a href="img/studio-2d-optionV1T.png" target="_blank" rel="noopener"><img src="img/studio-2d-optionV1T.png" alt="Mixing plan with 6 StudioTraps"></a><figcaption>Mix + 6 StudioTraps · 舊版</figcaption></figure>
-      <figure><a href="img/studio-2d-optionR.png" target="_blank" rel="noopener"><img src="img/studio-2d-optionR.png" alt="Recording plan, no StudioTraps"></a><figcaption>Rec — no StudioTraps, mid-room</figcaption></figure>
-      <figure><a href="img/studio-2d-optionRT4.png" target="_blank" rel="noopener"><img src="img/studio-2d-optionRT4.png" alt="Recording plan with 4 StudioTraps"></a><figcaption>Rec + 4 StudioTraps (half QSF)</figcaption></figure>
-      <figure><a href="img/studio-2d-optionRT.png" target="_blank" rel="noopener"><img src="img/studio-2d-optionRT.png" alt="Recording plan with a 6-StudioTrap QuickSoundField Mini"></a><figcaption>Rec + 6 StudioTraps (QSF Mini)</figcaption></figure>
-    </div>
-  </section>
-
   <section class="section" id="modes">
-    <div class="section-head"><span class="section-num">03</span><h2 class="section-title">Room Modes (amroc)</h2><span class="section-cjk">房 間 模 態</span></div>
+    <div class="section-head"><span class="section-num">02</span><h2 class="section-title">Room Modes (amroc)</h2><span class="section-cjk">房 間 模 態</span></div>
     <p class="prose">房間模型 350 × 290 × 270&nbsp;cm，樑下 240&nbsp;cm。以下為 amroc 模擬。 Red / blue = opposite-phase high pressure, grey = zero pressure. Every corner is high pressure for every mode, which is why bass traps go there. Bonello fails (80→100&nbsp;Hz band); Schroeder ≈ 209&nbsp;Hz at RT60 0.3&nbsp;s.</p>
     <div class="plans">
       <figure><img src="img/amroc-mode-49hz.jpg" alt="amroc 49 Hz length mode"><figcaption>49&nbsp;Hz · length (1-0-0)</figcaption></figure>
@@ -210,7 +231,7 @@ body.stage-full{overflow:hidden}
   </section>
 
   <section class="section prose" id="acoustics">
-    <div class="section-head"><span class="section-num">04</span><h2 class="section-title">Acoustics &amp; Tracking</h2><span class="section-cjk">聲 學 ／ 收 音</span></div>
+    <div class="section-head"><span class="section-num">03</span><h2 class="section-title">Acoustics &amp; Tracking</h2><span class="section-cjk">聲 學 ／ 收 音</span></div>
     <p><b>Mix · D 版提案。</b>耳位 C 距東牆 143 cm。依 350 cm 的模型室長換算，距西牆 207 cm。耳位左右置中，距兩側牆各 145 cm。D 版的喇叭中心距側牆 75 cm 為提案值。</p>
     <p><b>Panels.</b> 70&nbsp;Hz Range Limiters across the front corners: 120 + 120&nbsp;cm NE, 120 + 90&nbsp;cm SE (beam 211–240&nbsp;cm); 4 ceiling panels over the seat. SW corner above the cabinet left empty: only 25&nbsp;cm clear.</p>
     <p><b>Rec.</b> Seated. Mic 20&nbsp;cm off the centre line (GIK: avoid bass peaks and nulls); 2 ceiling panels above (GIK). The mic faces the west wall, so 2 Full Range panels hang there behind the singer, 90–210&nbsp;cm (the stand’s 244 + 1 FlexRange 70); no stand needed. Spot sits 25&nbsp;cm further east so the chair clears the bed.</p>
@@ -218,7 +239,7 @@ body.stage-full{overflow:hidden}
   </section>
 
   <section class="section prose" id="references">
-    <div class="section-head"><span class="section-num">05</span><h2 class="section-title">References</h2><span class="section-cjk">參 考 資 料</span></div>
+    <div class="section-head"><span class="section-num">04</span><h2 class="section-title">References</h2><span class="section-cjk">參 考 資 料</span></div>
     <ol class="refs">
       <li><a href="https://www.gikacoustics.com/voiceover-strategies-vocal-booth-isolation/" target="_blank" rel="noopener">GIK — Voiceover Strategies</a></li>
       <li><a href="https://www.gikacoustics.com/blogs/knowledge-base/choosing-the-best-bass-traps-for-your-room" target="_blank" rel="noopener">GIK — Choosing the Best Bass Traps for Your Room</a></li>
@@ -254,7 +275,7 @@ body.stage-full{overflow:hidden}
    ============================================================ */
 const RL=3.5, RW=2.9, H=2.7, HB=2.4;     // length(x), depth(z), ceiling, beam soffit
 const COL = {
-  panel:0x6667AB, offblack:0x141416, bed:0x2f6f86, desk:0x4a2e20, walnut:0x4f3122, walnutTop:0x3a2317, birch:0xc9a677, rack:0x2a2b2e,
+  panel:0x6667AB, offblack:0x141416, bed:0x3a4a47, desk:0x4a2e20, walnut:0x4f3122, walnutTop:0x3a2317, birch:0xc9a677, rack:0x2a2b2e,
   monBody:0x16181c, monSilver:0xc7ccd1, gold:0xC9A227,
   floor:0xf1ede3, wall:0xe7e3d9, window:0x3b82c4, door:0xb8814a,
   column:0x9c968a, ac:0xcdd6e6, beam:0x8a93a3, chair:0x8a8f9c, head:0xd98a4f,
@@ -277,9 +298,19 @@ const fill=new THREE.DirectionalLight(0xffffff,0.30); fill.position.set(-3,4,-2)
 /* ---------- minimal orbit controls ---------- */
 const target=new THREE.Vector3(RL/2,0.9,RW/2);
 let radius=6.4, theta=1.9, phi=0.62;   // default: from above the sofa (west), looking at the desk + monitors; north/window on the left
+let wallFit=null;   // {spanW, spanH, wall:'east'|'west'|'north'|'south'} while a wall preset frames a whole wall
+function wallFitFov(){
+  // distance from camera to the framed wall plane (world frame: east wall x=0, west wall x=RL)
+  const c=camera.position, w=wallFit.wall;
+  const d=Math.max(0.6, w==='east'?c.x : w==='west'?RL-c.x : w==='north'?RW-c.z : c.z);
+  const a=Math.max(0.3,camera.aspect), dg=180/Math.PI;
+  const vH=2*Math.atan(wallFit.spanH/2/d)*dg;                 // fit wall height
+  const vW=2*Math.atan(wallFit.spanW/2/d/a)*dg;               // fit wall width (portrait phones need more)
+  return Math.min(100,Math.max(45,vH,vW));
+}
 function adjustFov(){
   const seat=stageEl.dataset.pov==='yes' && state.mode!=='rec';
-  camera.fov=seat ? 360/Math.PI*Math.atan(1.04/Math.max(.55,camera.aspect)) : 45;
+  camera.fov=seat ? 360/Math.PI*Math.atan(1.04/Math.max(.55,camera.aspect)) : (wallFit ? wallFitFov() : 45);
   camera.updateProjectionMatrix();
 }
 function applyCam(){
@@ -302,7 +333,7 @@ function pan(dx,dy){ const f=radius*0.0016;
 const ptrs=new Map(); let drag=null,lx=0,ly=0,pinch=null;
 function two(){const [a,b]=[...ptrs.values()];return {d:Math.hypot(a.x-b.x,a.y-b.y),x:(a.x+b.x)/2,y:(a.y+b.y)/2};}
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
-canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+canvas.addEventListener('pointerdown',e=>{cancelFly();clearPresetActive();if(wallFit){wallFit=null;applyCam();}canvas.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(ptrs.size===2){drag=null;pinch=two();} else if(ptrs.size===1){drag=e.pointerType==='mouse'?e.button:0;lx=e.clientX;ly=e.clientY;} });
 function up(e){ptrs.delete(e.pointerId);pinch=null;
   if(ptrs.size===1){const p=[...ptrs.values()][0];drag=0;lx=p.x;ly=p.y;} else drag=null;}
@@ -317,7 +348,7 @@ canvas.addEventListener('pointermove',e=>{
   if(drag===0) orbit(dx,dy); else pan(dx,dy);
   applyCam();
 });
-canvas.addEventListener('wheel',e=>{e.preventDefault();radius=Math.max(R_MIN,Math.min(R_MAX,radius*(1+Math.sign(e.deltaY)*0.08)));applyCam();},{passive:false});
+canvas.addEventListener('wheel',e=>{e.preventDefault();cancelFly();clearPresetActive();if(wallFit){wallFit=null;}radius=Math.max(R_MIN,Math.min(R_MAX,radius*(1+Math.sign(e.deltaY)*0.08)));applyCam();},{passive:false});
 const TOUCH=window.matchMedia&&matchMedia('(pointer:coarse)').matches;
 
 /* ---------- helpers ---------- */
@@ -346,6 +377,7 @@ function roundRect(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,
 
 /* ---------- static shell (built once) ---------- */
 const shell=new THREE.Group(); scene.add(shell);
+const WALLS={east:{fill:[],parts:[]},west:{fill:[],parts:[]},north:{fill:[],parts:[]},south:{fill:[],parts:[]}};
 function buildShell(){
   // floor
   const fl=new THREE.Mesh(new THREE.PlaneGeometry(RL,RW),
@@ -362,11 +394,12 @@ function buildShell(){
   shell.add(new THREE.LineSegments(gg,gmat));
   // walls (semi-transparent so interior is visible from any angle)
   const wmat=new THREE.MeshStandardMaterial({color:COL.wall,roughness:1,transparent:true,opacity:0.16,side:THREE.DoubleSide});
-  function wall(w,h,d,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),wmat);m.position.set(x,y,z);shell.add(m);}
-  wall(RL,H,0.04,RL/2,H/2,0);     // south (door)
-  wall(RL,H,0.04,RL/2,H/2,RW);    // north (window)
-  wall(0.04,H,RW,0,H/2,RW/2);     // west
-  wall(0.04,H,RW,RL,H/2,RW/2);    // east (clean)
+  // Each wall keeps its own material so auto-cutaway can fade its fill independently; outline edges stay visible.
+  function wall(w,h,d,x,y,z,name){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),wmat.clone());m.position.set(x,y,z);m.name='wall-'+name;shell.add(m);WALLS[name].fill.push(m);}
+  wall(RL,H,0.04,RL/2,H/2,0,'south');     // south (door)
+  wall(RL,H,0.04,RL/2,H/2,RW,'north');    // north (window)
+  wall(0.04,H,RW,0,H/2,RW/2,'west');     // west
+  wall(0.04,H,RW,RL,H/2,RW/2,'east');    // east (clean)
   // wall outline
   const om=new THREE.LineBasicMaterial({color:0x39414f});
   const op=[ [0,0,0],[RL,0,0],[RL,0,RW],[0,0,RW],[0,0,0] ];
@@ -379,15 +412,15 @@ function buildShell(){
   // window on north wall (glass pane)
   const win=new THREE.Mesh(new THREE.BoxGeometry(1.5,1.1,0.05),
     new THREE.MeshStandardMaterial({color:COL.window,transparent:true,opacity:.45,roughness:.2,metalness:.1}));
-  win.position.set((1.35+2.85)/2,1.45,RW-0.02);shell.add(win);
+  win.position.set((1.35+2.85)/2,1.45,RW-0.02);shell.add(win);WALLS.north.parts.push(win);
   // A/C clipping window top-left
   const ac=new THREE.Mesh(new THREE.BoxGeometry(0.8,0.28,0.22),
     new THREE.MeshStandardMaterial({color:COL.ac,roughness:.6}));
-  ac.position.set((0.70+1.50)/2,2.05,RW-0.12);shell.add(ac);
+  ac.position.set((0.70+1.50)/2,2.05,RW-0.12);shell.add(ac);WALLS.north.parts.push(ac);
   // door on south wall
   const door=new THREE.Mesh(new THREE.BoxGeometry(0.72,2.0,0.05),
     new THREE.MeshStandardMaterial({color:COL.door,roughness:.8}));
-  door.position.set((0.85+1.57)/2,1.0,0.0);shell.add(door);
+  door.position.set((0.85+1.57)/2,1.0,0.0);shell.add(door);WALLS.south.parts.push(door);
   // column juts in (SW)
   const col=new THREE.Mesh(new THREE.BoxGeometry(0.37,H,0.30),
     new THREE.MeshStandardMaterial({color:COL.column,roughness:.95}));
@@ -863,21 +896,23 @@ const asisGray=(x,y,z,axis,w=0.60,h=1.20,d=0.05)=>asisPanel(x,y,z,axis,w,h,d,ASI
 const asisSpot=(x,y,z,w=0.60,h=1.20)=>asisPanel(x,y,z,'x',w,h,0.0508,ASIS_NAVY,ASIS_NAVY_EDGE);   // Spot Panel on the west wall
 function asIsTreatment(){
   // front wall (east): white corner 244s + 3 light gray panels flush between them (0.60 each → 1.80 m, centred)
-  const ne=asisTrap244(RL,RW,0), se=asisTrap244(RL,0,0);
+  const ne=asisTrap244(RL,RW,0.55), se=asisTrap244(RL,0,0.55);   // 244 離地約 55 cm（0.55–1.75 m）
   [0.85,1.45,2.05].forEach(z=>asisGray(RL-0.025,1.15,z,'x'));
   label('GIK 244',ne[0]-0.25,1.55,ne[1]-0.25,0.36,'#5c5852');
   label('GIK 244',se[0]-0.25,1.55,se[1]+0.25,0.36,'#5c5852');
   label('5 cm ×3',RL-0.12,2.05,RW/2,0.36,'#5c5852');
-  // south wall (right of desk): 2 light gray panels, ~14 cm gap
-  [2.36,3.10].forEach(x=>asisGray(x,1.15,0.025,'z'));
-  label('5 cm ×2',2.73,2.05,0.12,0.36,'#5c5852');
+  // south wall (right of desk): 2 light gray panels beside (not overlapping) the SE 244; 244 rotated box reaches x≈2.982
+  // east panel 2.34–2.94 (~4 cm gap to 244), west panel 1.60–2.20 (~14 cm gap; south door 0.85–1.57)
+  [1.90,2.64].forEach(x=>asisGray(x,1.15,0.025,'z'));
+  label('5 cm ×2',2.27,2.05,0.12,0.36,'#5c5852');
   // north wall (left of desk): white roller blind pulled down over the window (window 1.35–2.85 m, 0.90–2.00 m)
   const bw=1.60, bh=1.42, bd=0.012, bx=2.10, by=0.86+bh/2, bz=RW-0.02-bd/2;
   box(bw,bh,bd,bx,by,bz,ASIS_BLIND,{rough:.9}); edge(bw,bh,bd,bx,by,bz,ASIS_BLIND_EDGE);
   // 2 light gray panels hanging in front of the blind, nearly touching (~2 cm gap)
   const nz=RW-0.02-bd-0.025;
-  [2.42,3.04].forEach(x=>asisGray(x,1.15,nz,'z'));
-  label('5 cm ×2 · 白色捲簾',2.73,2.05,RW-0.14,0.5,'#5c5852');
+  // beside (not overlapping) the NE 244; east panel 2.34–2.94 (~4 cm gap to 244), west panel 1.72–2.32 (~2 cm gap)
+  [2.02,2.64].forEach(x=>asisGray(x,1.15,nz,'z'));
+  label('5 cm ×2 · 白色捲簾',2.33,2.05,RW-0.14,0.5,'#5c5852');
   // rear wall (west): SW corner, white 244 upright against the west wall on the cabinet top
   // (cabinet 0.02–0.42 × 0.02–0.92, top 145 cm), 2 navy Spot Panels stacked in front of it. Top 1.45+1.20 = 2.65 < 2.70.
   const cz=0.47, cy=1.45+0.60, TD=0.133, SP=0.0508;
@@ -978,12 +1013,13 @@ function show(){
   document.getElementById('trapControls').hidden=field;
 
   clearRoot(); LAYOUTS[k].build();
-  if(stageEl.dataset.pov==='yes') resetCamera();
+  // keep the current camera angle + zoom when switching 現況 As-Is / 混音 / 錄音 (in-place comparison)
   applyCam();
   document.getElementById('side').innerHTML=NOTES[k];
   document.querySelectorAll('.verbtns [data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===state.mode));
   document.querySelectorAll('.verbtns [data-traps]').forEach(b=>b.classList.toggle('active',+b.dataset.traps===state.traps));
   const pb=document.getElementById('povBtn'); if(pb) pb.textContent=state.mode==='rec'?'Mic view':'Seat view';
+  const sp=document.querySelector('#presets [data-preset="seat"]'); if(sp) sp.textContent=state.mode==='rec'?'麥克風位':'聽音位';
   renderLegend();
   document.querySelectorAll('.verbtns button').forEach(b=>b.setAttribute('aria-pressed',String(b.classList.contains('active'))));
 }
@@ -993,7 +1029,7 @@ function renderLegend(){
     <div class="row"><span class="sw" style="background:#c0683b"></span>耳位 C 到東牆 · East wall</div>
     <div class="row"><span class="sw" style="background:#16181c"></span>Barefoot Footprint 03</div>
     <div class="row"><span class="sw" style="background:#4a2e20"></span>混音桌 · Desk</div>
-    <div class="row"><span class="sw" style="background:#2f6f86"></span>沙發床與入口 · Sofa bed / entry</div>
+    <div class="row"><span class="sw" style="background:#3a4a47"></span>沙發床與入口 · Sofa bed / entry</div>
     <div class="row"><span class="sw" style="background:#eae8e1"></span>白色：GIK 244 Bass Trap（前牆 NE／SE 兩角、後牆西南角櫃頂後層）＋北窗白色捲簾</div>
     <div class="row"><span class="sw" style="background:#b5b1aa"></span>淺灰色：5 cm 吸音板（前牆中央 3 片、南北側牆各 2 片）</div>
     <div class="row"><span class="sw" style="background:#1b2654"></span>深海軍藍：GIK Spot Panel × 4（後牆櫃頂疊放 2 片＋床上方並排 2 片）</div>
@@ -1005,7 +1041,7 @@ function renderLegend(){
    <div class="row"><span class="sw" style="background:#4d4e8f"></span>GIK 70 Hz Range Limiter, 2 per front corner</div>
    <div class="row"><span class="sw" style="background:#c7ccd1"></span>StudioTrap treble reflector side</div>
    <div class="row"><span class="sw" style="background:#141416"></span>mic stand · NU-100 Gold capsule</div>
-   <div class="row"><span class="sw" style="background:#2f6f86"></span>sofa bed · ENTER arrow</div>
+   <div class="row"><span class="sw" style="background:#3a4a47"></span>sofa bed · ENTER arrow</div>
    <div class="row"><span class="sw" style="background:#3a3430"></span>Nao cabinet</div>
    <div class="row"><span class="sw" style="background:#4a2e20"></span>desk (walnut / birch ply)</div>
    <div class="row"><span class="sw" style="background:#16181c;border:1px solid #c7ccd1"></span>Barefoot Footprint 03</div>
@@ -1026,7 +1062,7 @@ document.addEventListener('keydown',e=>{
 /* ---------- tools ---------- */
 const ceilMesh=()=>shell.getObjectByName('ceiling');
 document.getElementById('ceilBtn').addEventListener('click',e=>{
-  const m=ceilMesh();m.visible=!m.visible;e.target.textContent='Ceiling: '+(m.visible?'on':'off');});
+  const m=ceilMesh();m.visible=!m.visible;e.target.textContent='天花板：'+(m.visible?'開':'關');e.target.setAttribute('aria-pressed',String(m.visible));});
 let topView=false;
 document.getElementById('topBtn').addEventListener('click',e=>{
   stageEl.dataset.pov='';topView=!topView;
@@ -1038,7 +1074,7 @@ function resetCamera(){
   phi=0.62;theta=1.9;radius=6.4;topView=false;
   document.getElementById('topBtn').textContent='Top view';
   target.set(RL/2,0.9,RW/2);applyCam();}
-document.getElementById('resetBtn').addEventListener('click',resetCamera);
+document.getElementById('resetBtn').addEventListener('click',()=>goPreset('overview'));
 /* POV: MIX = from the listening seat toward the monitors; REC = from behind the mic toward the singer + west wall.
    World x is mirrored (x_world = RL - x_model). */
 document.getElementById('povBtn').addEventListener('click',()=>{
@@ -1051,10 +1087,112 @@ document.getElementById('povBtn').addEventListener('click',()=>{
   else { target.set(RL-D.singer.x,1.05,D.singer.z); radius=1.94; phi=1.03; theta=-1.0; }
   applyCam();});
 const fullBtn=document.getElementById('fullBtn');
-fullBtn.addEventListener('click',()=>{const on=stageEl.classList.toggle('full');document.body.classList.toggle('stage-full',on);
-  fullBtn.textContent=on?'Exit full screen':'Full screen';resize();});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&stageEl.classList.contains('full'))fullBtn.click();});
-if(TOUCH) document.getElementById('hint').textContent='1 finger = orbit · 2 fingers = zoom / pan';
+let savedOverflow='';
+function setFullscreen(on){
+  stageEl.classList.toggle('full',on);stageEl.classList.toggle('viewer-fs',on);
+  document.body.classList.toggle('stage-full',on);
+  if(on){savedOverflow=document.body.style.overflow;document.body.style.overflow='hidden';}
+  else document.body.style.overflow=savedOverflow;
+  fullBtn.textContent=on?'退出全螢幕':'全螢幕';fullBtn.setAttribute('aria-pressed',String(on));
+  resize();requestAnimationFrame(resize);
+}
+fullBtn.addEventListener('click',()=>setFullscreen(!stageEl.classList.contains('full')));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&stageEl.classList.contains('full'))setFullscreen(false);});
+
+/* ---------- auto-cutaway: fade the fill of any wall standing between the camera and the room ----------
+   Model frame x 0(west)..RL(east), z 0(south)..RW(north). The shell group is mirrored in X
+   (world x = RL - model x), so model east (x=RL) is at world x=0 and model west (x=0) at world x=RL.
+   A wall is "near" when the camera is on its outer side. Seat/mic view sits inside the room → nothing hidden.
+   Panels mounted on a hidden wall stay visible (they sit just inside the wall plane). */
+const cutaway={east:0,west:0,north:0,south:0};
+function cutawayTargets(){
+  const c=camera.position, t={east:0,west:0,north:0,south:0};
+  if(stageEl.dataset.pov==='yes') return t;
+  const inside=c.x>0&&c.x<RL&&c.z>0&&c.z<RW&&c.y<H;
+  if(inside) return t;
+  if(c.x<0) t.east=1;
+  if(c.x>RL) t.west=1;
+  if(c.z>RW) t.north=1;
+  if(c.z<0) t.south=1;
+  return t;
+}
+function setFade(o,f){          // f: 0 = shown, 1 = hidden
+  if(o.userData.baseOpacity===undefined){o.userData.baseOpacity=o.material.opacity;o.userData.baseTransparent=o.material.transparent;}
+  const op=o.userData.baseOpacity*(1-f);
+  if(f<=0.001){o.material.opacity=o.userData.baseOpacity;o.material.transparent=o.userData.baseTransparent;o.visible=true;}
+  else{o.material.transparent=true;o.material.opacity=op;o.visible=f<0.999;}
+}
+let cutLast=performance.now();
+function updateCutaway(){
+  const now=performance.now(), dt=Math.min(0.1,(now-cutLast)/1000); cutLast=now;
+  const t=cutawayTargets(), k=1-Math.exp(-dt/0.09);
+  for(const name of Object.keys(WALLS)){
+    const prev=cutaway[name]; let f=prev+(t[name]-prev)*k;
+    if(Math.abs(f-t[name])<0.004) f=t[name];
+    if(f===prev) continue;
+    cutaway[name]=f;
+    WALLS[name].fill.forEach(o=>setFade(o,f));
+    WALLS[name].parts.forEach(o=>setFade(o,f));
+  }
+}
+
+/* ---------- one-click camera presets with eased flight (~380 ms cubic ease-out) ---------- */
+let fly=null;
+function cancelFly(){fly=null;}
+function clearPresetActive(){document.querySelectorAll('#presets .pbtn').forEach(b=>{b.classList.remove('active');b.setAttribute('aria-pressed','false');});}
+function setPresetActive(name){clearPresetActive();const b=document.querySelector('#presets [data-preset="'+name+'"]');if(b){b.classList.add('active');b.setAttribute('aria-pressed','true');}}
+const CAM_HOME={theta:1.9,phi:0.62,radius:6.4,tx:RL/2,ty:0.9,tz:RW/2};
+// world offset = (sinφ·sinθ, cosφ, sinφ·cosθ) from target; world x = RL − model x
+const PRESET_CAMS={
+  overview:CAM_HOME,
+  // Wall presets stand just INSIDE the opposite wall (eye height ~1.5 m): outside it, the opposite wall's
+  // mounted panels / furniture would sit between the lens and the target wall.
+  east:{fit:{wall:'east',spanW:RW+0.5,spanH:H+0.35},theta:Math.PI/2,phi:1.40,radius:1.42,tx:RL/2,ty:1.25,tz:RW/2},    // just inside west wall, above the sofa → looks east at front wall
+  west:{fit:{wall:'west',spanW:RW+0.5,spanH:H+0.35},theta:-Math.PI/2,phi:1.40,radius:1.50,tx:RL/2,ty:1.25,tz:RW/2},   // just inside east wall, above the desk → looks west at rear wall
+  north:{fit:{wall:'north',spanW:RL+0.5,spanH:H+0.35},theta:Math.PI,phi:1.40,radius:1.22,tx:RL/2,ty:1.25,tz:RW/2},     // just inside south wall → looks north
+  south:{fit:{wall:'south',spanW:RL+0.5,spanH:H+0.35},theta:0,phi:1.40,radius:1.22,tx:RL/2,ty:1.25,tz:RW/2},           // just inside north wall → looks south
+  top:{theta:Math.PI,phi:0.16,radius:6.0,tx:RL/2,ty:0.9,tz:RW/2},        // north up, east right (matches 2D)
+};
+function seatCam(){
+  if(state.mode!=='rec') return {theta:Math.PI/2,phi:Math.PI/2,radius:D.m1.x-D.head.x,tx:RL-D.m1.x,ty:D.head.y,tz:D.head.z};
+  return {theta:-1.0,phi:1.03,radius:1.94,tx:RL-D.singer.x,ty:1.05,tz:D.singer.z};
+}
+function flyTo(goal,ms=380){
+  const from={theta,phi,radius,tx:target.x,ty:target.y,tz:target.z};
+  let dth=goal.theta-from.theta; dth=Math.atan2(Math.sin(dth),Math.cos(dth));   // shortest turn
+  const t0=performance.now(), token={};
+  fly=token;
+  (function step(now){
+    if(fly!==token) return;
+    const u=Math.min(1,(now-t0)/ms), e=1-Math.pow(1-u,3);
+    theta=from.theta+dth*e; phi=from.phi+(goal.phi-from.phi)*e; radius=from.radius+(goal.radius-from.radius)*e;
+    target.set(from.tx+(goal.tx-from.tx)*e, from.ty+(goal.ty-from.ty)*e, from.tz+(goal.tz-from.tz)*e);
+    applyCam();
+    if(u<1) requestAnimationFrame(step); else fly=null;
+  })(t0);
+}
+function goPreset(name,animate=true){
+  const seat=name==='seat';
+  stageEl.dataset.pov=seat?'yes':'';
+  topView=name==='top';
+  const goal=seat?seatCam():PRESET_CAMS[name];
+  wallFit=goal.fit||null;
+  setPresetActive(name);
+  if(animate) flyTo(goal);
+  else{cancelFly();theta=goal.theta;phi=goal.phi;radius=goal.radius;target.set(goal.tx,goal.ty,goal.tz);applyCam();}
+}
+document.querySelectorAll('#presets [data-preset]').forEach(b=>b.addEventListener('click',()=>goPreset(b.dataset.preset)));
+
+/* ---------- mobile: collapsible 說明與圖例 (collapsed by default ≤820 px; always open on desktop) ---------- */
+const notesToggle=document.getElementById('notesToggle'), notesEl=document.getElementById('viewerNotes');
+if(notesToggle&&notesEl){
+  notesToggle.addEventListener('click',()=>{
+    const open=notesEl.classList.toggle('collapsed')===false;
+    notesToggle.setAttribute('aria-expanded',String(open));
+  });
+}
+
+if(TOUCH) document.getElementById('hint').textContent='單指旋轉 · 雙指縮放';
 
 /* ---------- loop ---------- */
 
@@ -1070,7 +1208,7 @@ if(window.ResizeObserver){new ResizeObserver(resize).observe(stageEl);}
 root.scale.x=-1; root.position.x=RL; shell.scale.x=-1; shell.position.x=RL;
 show();applyCam();resize();
 requestAnimationFrame(resize);            // re-measure after first layout pass
-(function loop(){requestAnimationFrame(loop);renderer.render(scene,camera);})();
+(function loop(){requestAnimationFrame(loop);updateCutaway();renderer.render(scene,camera);})();
 
 
 </script>
