@@ -945,19 +945,19 @@ function dRoom(){
   monitor(D.m1.x,D.m1.z,D.head,1); monitor(D.m2.x,D.m2.z,D.head,-1);
   desk(2.69,RW/2,1.02,1.37);                                               // back edge 30 cm off the east wall
   bed(0.02,1.075,0.83,1.805); cabinet(0.02,0.02,0.40,0.90);               // sofa bed north, Nao cabinet south (west wall)
-  plannedTreatment();                                                     // 規劃 Planned v9 (confirmed 聲學處理規劃, 2026-12-21)
+  plannedTreatment();                                                     // 規劃 Planned v10 (confirmed 聲學處理規劃, 2026-12-21)
   coatStand(2.25,2.70,'x');
   enterArrow();
 }
-// v9 official GIK Europe Camira Cara fabric swatches (sampled from gikacoustics.net)
+// v9/v10 official GIK Europe Camira Cara fabric swatches (sampled from gikacoustics.net)
 const PL9_WHITE=0xeeeeee, PL9_WHITE_EDGE=0xbdbdbd;   // White (Cara Vit) — all 244 (existing 244 Full Range + new FlexRange 244)
-const PL9_TUMMEL=0x591c24, PL9_TUMMEL_EDGE=0x330f14; // Tummel — Scopus T40
+const PL9_TUMMEL=0x591c24, PL9_TUMMEL_EDGE=0x330f14; // Tummel — rear-wall foot-of-bed FlexRange 50Hz RL (v10)
 const PL9_WALTEN=0x181736, PL9_WALTEN_EDGE=0x0b0a1c; // Walten — FlexRange 50Hz
-/* ---------- 規劃 Planned acoustic treatment v9 (final plan + official GIK fabric colours, 2026-12-21) ----------
+/* ---------- 規劃 Planned acoustic treatment v10 (GIK Europe final Combo A / Option 1A, 2026-12-21) ----------
    Used ONLY by dRoom() → 混音 Mix / 錄音 Rec (with or without StudioTraps). 現況 As-Is uses asIsTreatment() and is unchanged.
    現有 Existing: 7 × white GIK 244 Full Range (#EEEEEE: ceiling cloud ×5 = front ×3 + rear ×2, 左前角下層 ×1, 右前角下層 ×1),
                   7 × light gray 5 cm (#b5b1aa, As-Is positions), 4 × dark navy GIK Spot Panel (#1f2c5c).
-   新購 New GIK:  左後角 Scopus T40 (Tummel #591C24), 右後角 Nao 櫃頂 FlexRange 50Hz (#181736 Walten),
+   新購 New GIK:  後牆床尾端橫掛 FlexRange 50Hz RL (#591C24 Tummel), 右後角 Nao 櫃頂 FlexRange 50Hz RL (#181736 Walten),
                   左前角上層 FlexRange 244 60×120 + 右前角上層 FlexRange 244 60×90 (#EEEEEE White). */
 const PL_NAVY=0x1f2c5c, PL_NAVY_EDGE=0x0d1430;
 const PL_FR50=0x5b4b8a, PL_FR50_EDGE=0x382c5c;
@@ -1005,7 +1005,7 @@ function plannedTreatment(){
   // 4 × dark navy GIK Spot Panel (60 × 120 × 5.08)
   plSpot(1.21,1.30,0.02+0.0254,'z');                                          // right wall: inside of the door
   // rear wall above sofa bed: ONLY 2 Spot Panels, side by side, centred on the sofa bed (z 1.075–2.88 → centre 1.9775), 5 cm gap
-  // → z 1.3525–1.9525 + 2.0025–2.6025. y lowered 8 cm to 0.82–2.02 so the left one clears the 左後角 Scopus T40 (z ≥ 2.28, y ≥ 2.05): 3 cm vertical gap.
+  // → z 1.3525–1.9525 + 2.0025–2.6025. y lowered 8 cm to 0.82–2.02 (kept from v9); v10 rear-wall horizontal 50Hz RL sits above at y 2.05–2.65: 3 cm vertical gap.
   plSpot(0.02+0.0254,1.42,1.6525,'x');                                        // rear wall, right of centre
   plSpot(0.02+0.0254,1.42,2.3025,'x');                                        // rear wall, left of centre
   label('現有 SPOT · 門內側',1.21,2.06,0.14,0.42,'#1f2c5c');
@@ -1022,9 +1022,9 @@ function plannedTreatment(){
   // 左前角 upper: FlexRange 244 (90Hz) Rectangle 60 × 120 × 13.3, 45° across the corner, 120–240, thickness aligned with lower 244
   plCorner(RL,RW,1.20,1.20,0.133,0.60,PL9_WHITE,PL9_WHITE_EDGE);
   label('新購 FlexRange 244 60×120 · 左前角上層',ne[0]-0.30,2.52,ne[1]-0.36,0.84,'#3a3a3a');
-  // 左後角 high: Scopus T40 (40Hz) 60 × 60 × 26 (Tummel), flush to rear wall top-left tri-corner: x 0.00–0.26, z 2.28–2.88, y 2.05–2.65
-  asisPanel(0.13,2.35,2.58,'x',0.60,0.60,0.26,PL9_TUMMEL,PL9_TUMMEL_EDGE);
-  label('新購 Scopus T40 · 左後角高位',0.50,2.40,2.30,0.62,'#591c24');
+  // v10: rear wall, foot of bed — FlexRange 50Hz RL 60 × 120 × 22 (Tummel) hung horizontally: x 0.00–0.22, y 2.05–2.65, z 0.82–2.02
+  asisPanel(0.11,2.35,1.42,'x',1.20,0.60,0.22,PL9_TUMMEL,PL9_TUMMEL_EDGE);
+  label('新購 50Hz RL Tummel · 後牆床尾端',0.50,2.40,1.42,0.80,'#591c24');
 }
 // 4-trap subsets (ASC names no 4-trap setup): MIX keeps both side-wall intersection traps + the two rear traps straight
 // behind the head; REC keeps the closed end of the QSF ring (behind + beside the mic) and drops the pair at the singer's opening.
@@ -1057,24 +1057,26 @@ field0:`<span class="tag">現況 AS-IS · 實測示意</span>
 <div class="fix">書桌兩側（北／南第一反射點）各 2 片<b>淺灰色</b>約 5 cm 板（南側間隔約 14 cm，北側幾乎貼齊）；北窗<b>白色</b>捲簾常拉下，北側 2 片掛在捲簾前方。</div>
 <div class="fix">後牆：西南角櫃頂：<b>白色</b> GIK 244 ＋ 2 片<b>深藍</b> Spot Panel 疊放；床上方：2 片<b>深藍</b> Spot Panel 並排（Spot Panel 60 × 120 × 5.08 cm，共 4 片）。</div>
 <div class="fix warn">天花板現況未處理。顏色與擺位依 2026-12-20 現場照片修正。按 M 切換規劃 Planned（混音／錄音）。</div>`,
-mix0:`<span class="tag">規劃 PLANNED · MIX · 聲學處理規劃 v9</span>
+mix0:`<span class="tag">規劃 PLANNED · MIX · 聲學處理規劃 v10</span>
 <div class="fix">耳位 C 距前牆 <b>${EAR_EAST_CM} cm</b>，喇叭中心距左／右牆各 <b>75 cm</b>。</div>
 <div class="fix"><b>現有 7 座白色 GIK 244 Full Range</b>（White #EEEEEE）：天花板雲 ×5（前雲 ×3 在書桌與 143 cm 聽音位上方＋後雲 ×2 平吊 x 1.00–1.60 m、z 0.45–1.65 與 1.65–2.85 m，皆離天花板 10 cm 空氣層，y 2.467–2.60 m）＋左前角下層 ×1（落地 0–120 cm）＋右前角下層 ×1（落地 0–120 cm）。原廠 <b>Ceiling Cloud Brackets 共需 5 組</b>。</div>
 <div class="fix"><b>現有 7 片淺灰 5 cm 吸音板</b>：維持現況擺位（前牆中央 3 片、右牆書桌右側 2 片、左牆書桌左側 2 片）。</div>
 <div class="fix"><b>現有 4 片深藍 GIK Spot Panel</b>（Dark Navy #1f2c5c）：右牆房門內側 1 片＋後牆沙發床正上方 2 片並排（置中於床寬，間隔 5 cm，z 1.35–2.60 m，y 0.82–2.02 m）＋左牆冷氣正下方 1 片；後牆原 244 已移除，改配置到天花板後雲。</div>
-<div class="fix"><b>新購 GIK</b>：左後角高位 <b>Scopus™ T40 (40Hz)</b> ×1（Tummel 深酒紅 #591C24，60 × 60 × 26 cm，貼後牆左上三面交角 x 0.00–0.26、z 2.28–2.88、y 2.05–2.65 m，附 French Cleats ×1）＋右後角 Nao 櫃頂 <b>FlexRange 50Hz</b> RL 60×120 ×1（Walten 深午夜藍 #181736，厚 22 cm）＋左前角上層 <b>FlexRange 244 (90Hz)</b> 60×120 RL ×1（120–240 cm）＋右前角上層 <b>FlexRange 244 (90Hz)</b> 60×90 RL ×1（120–210 cm），前角上層皆為白色 White #EEEEEE、45° 跨角疊於現有下層 244 上方並對齊厚度。</div>
-<div class="fix warn"><b>待現場確認</b>：右前角樑底高度實測；左後角 Scopus T40 與樑 b1 間距約 30 cm。此處標示箱體中心，切換「現況 As-Is」可原地比較。</div>`,
+<div class="fix"><b>新購 GIK（Combo A／方案 1A）</b>：右前角上層 <b>FlexRange 244 (90Hz) RL 60×90</b> ×1（White #EEEEEE，120–210 cm）＋左前角上層 <b>FlexRange 244 (90Hz) RL 60×120</b> ×1（White #EEEEEE，120–240 cm），皆 45° 跨角疊於現有下層 244 上方並對齊厚度；右後 Nao 櫃頂凹槽 <b>FlexRange 50Hz RL 60×120</b> ×1（Walten 深午夜藍 #181736，厚 22 cm）；後牆床尾端橫掛 <b>FlexRange 50Hz RL 60×120</b> ×1（Tummel 深酒紅 #591C24，橫向 120 cm 沿左右方向，x 0.00–0.22、y 2.05–2.65、z 0.82–2.02 m，位於後牆 Spot Panel 上方 3 cm）。</div>
+<div class="fix"><b>配件</b>：Ceiling Cloud Brackets (White) ×5 組、French Cleats ×3 組（後牆橫掛 2 組＋Nao 櫃頂 1 組）。</div>
+<div class="fix warn"><b>待現場確認</b>：右前角樑底高度實測。此處標示箱體中心，切換「現況 As-Is」可原地比較。</div>`,
 mix4:`<span class="tag">規劃 PLANNED · MIX · D 版 + 4 StudioTraps</span>
 <div class="fix">兩側各 1 支，另外 2 支在耳位 C 後方 <b>${rearRowCm} cm</b>。</div>`,
 mix6:`<span class="tag">規劃 PLANNED · MIX · D 版 + 6 StudioTraps</span>
 <div class="fix">兩側各 1 支，另外 4 支在耳位 C 後方 <b>${rearRowCm} cm</b> 排成一列，反射面朝牆。</div>`,
-rec0:`<span class="tag">規劃 PLANNED · REC · 聲學處理規劃 v9 · no StudioTraps</span>
+rec0:`<span class="tag">規劃 PLANNED · REC · 聲學處理規劃 v10 · no StudioTraps</span>
 <div class="fix">坐姿錄音，距麥克風 <b>37 cm</b>，面向前牆書桌；背後後牆為<b>現有深藍 Spot Panel ×2</b>（沙發床上方並排，y 0.82–2.02 m）。</div>
 <div class="fix"><b>現有 7 座白色 GIK 244 Full Range</b>（White #EEEEEE）：天花板雲 ×5（前雲 ×3＋後雲 ×2，覆蓋頭頂反射，離天花板 10 cm）＋左前角下層 ×1＋右前角下層 ×1（原廠 Ceiling Cloud Brackets 共需 5 組）。</div>
 <div class="fix"><b>現有 7 片淺灰 5 cm 吸音板</b>：維持現況擺位（前牆 3、右牆 2、左牆 2）。</div>
 <div class="fix"><b>現有 4 片深藍 GIK Spot Panel</b>：右牆房門內側 1 片＋後牆床上方 2 片並排置中＋左牆冷氣正下方 1 片。</div>
-<div class="fix"><b>新購 GIK</b>：左後角高位 Scopus™ T40 (40Hz) ×1（Tummel #591C24）＋右後角 Nao 櫃頂 FlexRange 50Hz RL ×1（Walten #181736）＋左前角上層 FlexRange 244 60×120 RL ×1＋右前角上層 FlexRange 244 60×90 RL ×1（White #EEEEEE，疊於現有下層 244 上方）。</div>
-<div class="fix warn"><b>待現場確認</b>：右前角樑底高度實測；左後角 Scopus T40 與樑 b1 間距約 30 cm。</div>`,
+<div class="fix"><b>新購 GIK（Combo A／方案 1A）</b>：右前角上層 FlexRange 244 (90Hz) RL 60×90 ×1＋左前角上層 FlexRange 244 (90Hz) RL 60×120 ×1（White #EEEEEE，疊於現有下層 244 上方）＋右後 Nao 櫃頂凹槽 FlexRange 50Hz RL 60×120 ×1（Walten #181736）＋後牆床尾端橫掛 FlexRange 50Hz RL 60×120 ×1（Tummel #591C24，y 2.05–2.65、z 0.82–2.02 m）。</div>
+<div class="fix"><b>配件</b>：Ceiling Cloud Brackets (White) ×5 組、French Cleats ×3 組（後牆橫掛 2 組＋Nao 櫃頂 1 組）。</div>
+<div class="fix warn"><b>待現場確認</b>：右前角樑底高度實測。</div>`,
 rec4:`<span class="tag">規劃 PLANNED · REC · + 4 StudioTraps</span>
 <div class="fix">Closed half of the QSF ring.</div>
 <div class="fix warn">My subset; ASC’s smallest ring is 6.</div>`,
@@ -1114,14 +1116,16 @@ function renderLegend(){
     return;
   }
   document.getElementById('legend').innerHTML=`
-   <div class="row"><b>規劃 Planned v9 · 現有 Existing</b></div>
+   <div class="row"><b>規劃 Planned v10 · 現有 Existing</b></div>
    <div class="row"><span class="sw" style="background:#EEEEEE"></span>白色 White #EEEEEE：現有 GIK 244 Full Range ×7（天花板雲 ×5＝前雲 ×3＋後雲 ×2、左前角下層 ×1、右前角下層 ×1）</div>
    <div class="row"><span class="sw" style="background:#b5b1aa"></span>淺灰色 #b5b1aa：現有 5 cm 吸音板 ×7（前牆 3、右牆 2、左牆 2，同現況）</div>
    <div class="row"><span class="sw" style="background:#1f2c5c"></span>深藍色 Dark Navy #1f2c5c：現有 GIK Spot Panel ×4（右牆門內側 1、後牆床上方 2、左牆冷氣下 1）</div>
    <div class="row"><b>新購 GIK New</b></div>
-   <div class="row"><span class="sw" style="background:#591C24"></span>深酒紅 Tummel #591C24：新購 Scopus™ T40 (40Hz) ×1（左後角高位・三面交角）</div>
-   <div class="row"><span class="sw" style="background:#181736"></span>深午夜藍 Walten #181736：新購 FlexRange 50Hz 60×120 RL ×1（右後角 Nao 櫃頂）</div>
-   <div class="row"><span class="sw" style="background:#EEEEEE;outline:1px dashed #8a8a8a"></span>白色 White #EEEEEE：新購 FlexRange 244 (90Hz) RL ×2（左前角上層 60×120、右前角上層 60×90）</div>
+   <div class="row"><span class="sw" style="background:#EEEEEE;outline:1px dashed #8a8a8a"></span>白色 White #EEEEEE：右前角上層 新購 FlexRange 244 (90Hz) RL 60×90 ×1</div>
+   <div class="row"><span class="sw" style="background:#EEEEEE;outline:1px dashed #8a8a8a"></span>白色 White #EEEEEE：左前角上層 新購 FlexRange 244 (90Hz) RL 60×120 ×1</div>
+   <div class="row"><span class="sw" style="background:#181736"></span>深午夜藍 Walten #181736：右後 Nao 櫃頂凹槽 新購 FlexRange 50Hz RL 60×120 ×1</div>
+   <div class="row"><span class="sw" style="background:#591C24"></span>深酒紅 Tummel #591C24：後牆床尾端橫掛 新購 FlexRange 50Hz RL 60×120 ×1</div>
+   <div class="row">配件：Ceiling Cloud Brackets (White) ×5 組、French Cleats ×3 組（後牆橫掛 2 組＋Nao 櫃頂 1 組）</div>
    <div class="row">布色依 GIK Europe 原廠 Camira Cara 色卡取樣</div>
    <div class="row"><span class="sw" style="background:#c7ccd1"></span>StudioTrap treble reflector side</div>
    <div class="row"><span class="sw" style="background:#141416"></span>mic stand · NU-100 Gold capsule</div>
